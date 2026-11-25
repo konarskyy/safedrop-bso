@@ -53,11 +53,17 @@ Wirtualizacja: **UTM na macOS (Apple Silicon)**, sieć wydzielona między maszyn
 
 | Maszyna | System | Rola |
 |---|---|---|
-| `safedrop-srv` | Ubuntu Server 24.04 LTS (ARM64) | serwer: nginx (HTTPS) → aplikacja Flask/gunicorn, skaner ClamAV, OpenSSH (SFTP), nftables, journald, restic |
+| `safedrop-srv` | Ubuntu Server 24.04 LTS (ARM64), 4 GB RAM | serwer: nginx (HTTPS) → aplikacja Flask/gunicorn, skaner ClamAV, OpenSSH (SFTP), nftables, AppArmor, journald + rsyslog + auditd, restic |
 | `safedrop-client` | Ubuntu Desktop | klient i stanowisko testowe: Nmap, ssh-audit, curl, sftp – rozpoznanie wyłącznie w sieci laboratoryjnej |
 
 Aplikacja jest celowo prosta (formularz uploadu i lista statusów). Projekt skupia się na zabezpieczeniach systemu,
 a nie na funkcjonalności biznesowej.
+
+**Spójność z laboratoriami:** projekt wykorzystuje narzędzia i techniki z zajęć L1–L10: ACL i SGID, drop-in
+`sudoers.d` (L1); drop-iny systemd i `systemd-analyze security` (L2); `clamscan` z `--move` (L3); `sysctl.d`,
+`modprobe.d`, AppArmor (L4); `/proc`, `lsof`, auditd, Bandit, Trivy (L5); journald, rsyslog, logrotate, SHA256SUMS
+dla dowodów (L6); Lynis i lista kontrolna z oceną ryzyka (L7); Nmap NSE, ssh-audit, `sshd -T` (L8); nftables
+z licznikami, logowaniem i limitami (L9); restic z timerem systemd (L10).
 
 ## 6. Realizacja wymagań
 
@@ -68,22 +74,22 @@ a nie na funkcjonalności biznesowej.
 | 3 | Dostęp do plików | prawa standardowe + `setgid` + ACL (`setfacl`): reviewers czytają `clean/`, nie mają dostępu do `quarantine/`; test `sudo -u` dozwolony i zabroniony |
 | 4 | Usługa systemowa | `safedrop-web.service` i `safedrop-scanner.service`: stan, start/stop/restart, autostart |
 | 5 | Zbędne usługi i porty | `ss -tulpn` przed zmianami, trwałe wyłączenie zbędnych usług (np. `ModemManager`, `multipathd`), backend tylko na `127.0.0.1`, ponowna kontrola |
-| 6 | Skanowanie plików | ClamAV skanuje `incoming/`, wykrycie próbki EICAR, odczyt raportu (test sygnatur, a nie rzeczywista infekcja) |
-| 7 | Kwarantanna | `quarantine/` z prawami 0700, automatyczne przeniesienie wykrytego pliku; sumy SHA256 pozostałych plików bez zmian |
-| 8 | Utwardzenie systemu | `sysctl` (`kptr_restrict`, `fs.protected_*`, `rp_filter`, `tcp_syncookies`) i blokada modułu `usb-storage`; pokazanie stanu i sposobu cofnięcia zmian |
-| 9 | Izolacja programu | sandboxing systemd dla aplikacji (`ProtectSystem=strict`, `ReadWritePaths`, `NoNewPrivileges`, `PrivateTmp`…); `systemd-analyze security` przed i po; zapis poza dozwolonym katalogiem kończy się odmową, upload dalej działa |
-| 10 | Diagnostyka procesu | proces gunicorna: użytkownik, argumenty, otwarte pliki i gniazda (`ps`, `/proc`, `lsof`, `ss -p`) |
-| 11 | Analiza aplikacji | Bandit dla kodu aplikacji i Trivy dla zależności; omówienie zgłoszenia, poprawka i ponowny skan |
-| 12 | Dzienniki | logi usług w journald; wyszukiwanie po czasie (`--since/--until`) i priorytecie |
-| 13 | Zdarzenie bezpieczeństwa | kontrolowane zdarzenia: nieudane logowanie SFTP i upload próbki EICAR; odtworzenie przebiegu z logów |
-| 14 | Audyt | Lynis oraz własna lista kontrolna (konfiguracja SSH, uprawnienia `/srv/safedrop`); lista niezgodności z oceną znaczenia |
-| 15 | Ponowna kontrola | usunięcie wybranych niezgodności, porównanie wyniku audytu przed i po |
-| 16 | Rozpoznanie SSH | z maszyny klienta: Nmap (`-sV`, skrypty NSE) i `ssh-audit`; wersja usługi, algorytmy, metody uwierzytelniania |
-| 17 | Test dostępu | stan błędny: logowanie partnera hasłem z dostępem do shella; poprawka: `Match Group sd-partners` (tylko SFTP, chroot, klucze); ponowny test |
-| 18 | Reguły zapory | nftables z polityką domyślnego odrzucania; 443 dostępny, 22 tylko z sieci laboratoryjnej, reszta zablokowana; test z klienta |
-| 19 | Kontrola ruchu | liczniki i logowanie reguł (`log prefix`), powiązanie prób połączeń z klienta z konkretną regułą |
-| 20 | Kopia zapasowa | restic: dane z `clean/` i konfiguracja (`/etc/safedrop`, unity systemd, nginx, sshd); `snapshots`, `ls`, `check` |
-| 21 | Odtwarzanie | symulowane usunięcie danych, `restic restore`, porównanie zawartości (`diff`, `sha256sum`) i uprawnień (`getfacl`); usługa działa dalej |
+| 6 | Skanowanie plików | usługa `safedrop-scanner` uruchamia `clamscan -r -i --log` na `incoming/` (bez demona clamd, który zajmuje ponad 1 GB RAM); wykrycie próbki EICAR, odczyt raportu i kodu wyjścia (test sygnatur, a nie rzeczywista infekcja) |
+| 7 | Kwarantanna | `quarantine/` z prawami 0700, automatyczne przeniesienie wykrytego pliku (`--move`); plik znika z `incoming/`, sumy SHA256 pozostałych plików bez zmian |
+| 8 | Utwardzenie systemu | `/etc/sysctl.d/`: `kernel.kptr_restrict=2`, `kernel.dmesg_restrict=1`, `fs.suid_dumpable=0`, `fs.protected_*`, `accept_redirects=0`, `rp_filter=1`, `tcp_syncookies=1`; `/etc/modprobe.d/`: `install usb-storage /bin/false` (serwer nie przyjmuje danych z nośników USB); pokazanie stanu i sposobu cofnięcia zmian |
+| 9 | Izolacja programu | drop-in systemd dla aplikacji (`ProtectSystem=strict`, `ReadWritePaths=` tylko `incoming/`, `NoNewPrivileges`, `PrivateTmp`, `CapabilityBoundingSet=`, `RestrictAddressFamilies`, `MemoryMax`); `systemd-analyze security` przed i po; dodatkowo profil AppArmor dla skanera (najpierw w trybie complain, potem enforce); zapis poza dozwolonym katalogiem kończy się odmową, a upload dalej działa |
+| 10 | Diagnostyka procesu | proces gunicorna: użytkownik, argumenty, `/proc/PID/{status,exe,fd}`, otwarte pliki i gniazda (`ps`, `lsof`, `ss -p`) |
+| 11 | Analiza aplikacji | `bandit -r app/` i `trivy fs` dla zależności (wyniki w JSON); omówienie zgłoszenia, poprawka (np. aktualizacja zależności, `debug=False`, bezpieczna obsługa nazw plików) i ponowny skan |
+| 12 | Dzienniki | logi usług w journald i osobny plik logu aplikacji przez rsyslog z logrotate; reguły auditd (zmiany konfiguracji, dostęp do `quarantine/`); wyszukiwanie po czasie (`--since/--until`), priorytecie i kluczu (`ausearch -k`) |
+| 13 | Zdarzenie bezpieczeństwa | kontrolowane zdarzenia: seria nieudanych logowań SFTP z klienta i upload próbki EICAR; odtworzenie przebiegu z journald, auditd i logów zapory; dowody zabezpieczone sumami SHA256 |
+| 14 | Audyt | Lynis (`audit system`) i lista kontrolna: konta z UID 0, `NOPASSWD`, pliki SUID/SGID, katalogi world-writable, nasłuchujące porty, sysctl, konfiguracja SSH, uprawnienia `/srv/safedrop`; co najmniej 3 potwierdzone niezgodności i 1 odrzucone podejrzenie, ocena ryzyka (prawdopodobieństwo × wpływ) |
+| 15 | Ponowna kontrola | usunięcie wybranych niezgodności, porównanie wyniku audytu (w tym hardening index Lynis) przed i po, potwierdzenie, że usługa działa |
+| 16 | Rozpoznanie SSH | z maszyny klienta: `nmap -sT -Pn -sV -p 22` ze skryptami NSE `ssh-hostkey`, `ssh-auth-methods` oraz `ssh-audit`; po stronie serwera `sshd -T`; wersja usługi, algorytmy, metody uwierzytelniania |
+| 17 | Test dostępu | stan błędny: partner loguje się hasłem i dostaje shell poza swoim katalogiem; poprawka: `PasswordAuthentication no`, `PermitRootLogin no`, `MaxAuthTries`, `Match Group sd-partners` (`ForceCommand internal-sftp`, `ChrootDirectory`); ponowny test (negatywny i pozytywny) |
+| 18 | Reguły zapory | nftables: `policy drop`, `ct state established,related accept`, `ct state invalid drop`; 443 dostępny, 22 tylko z sieci laboratoryjnej i z limitem prób (zbiór dynamiczny przeciw zgadywaniu haseł); ruch wychodzący konta `safedrop-web` zablokowany (`meta skuid`); test z klienta (`curl`, `nc`, `ssh`) |
+| 19 | Kontrola ruchu | liczniki (`counter`) i logowanie reguł (`log prefix "SD-DROP "`); `nft -a list ruleset` i `journalctl -k` powiązane z próbami połączeń z klienta |
+| 20 | Kopia zapasowa | restic uruchamiany timerem systemd: dane z `clean/` i konfiguracja (`/etc/safedrop`, unity systemd, nginx, sshd, nftables); hasło repozytorium w pliku 600; `snapshots`, `ls`, `check --read-data`, polityka retencji `forget --keep-daily 7 --keep-weekly 4` |
+| 21 | Odtwarzanie | symulowane usunięcie danych, `restic restore`, porównanie zawartości (`diff -r`, `sha256sum`) i uprawnień oraz ACL (`getfacl`), pomiar czasu odtworzenia (RTO); usługa działa dalej |
 
 ## 7. Harmonogram
 
