@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Klucze i sekrety
+*.key
+*.pem
+id_*
+!*.pub
+.env
+
+# Logi i dane
+*.log
+restic-repo/
+
+# Testowe pliki EICAR
+eicar*
+
+# macOS
+.DS_Store
