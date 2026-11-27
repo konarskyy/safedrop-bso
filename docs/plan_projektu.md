@@ -50,20 +50,49 @@
 | 20 | L10 | `safedrop-backup.service` + timer: `sqlite3 .backup` (spójny eksport bazy), `getfacl -R` (metadane ACL), restic do `/backup/restic` (0700, poza danymi) | `restic snapshots/ls/check --read-data`, odczyt pliku z kopii, `ls -ld /backup` (dostęp tylko dla uprawnionych) |
 | 21★ | L10 | kontrolowana utrata `clean/` i bazy | `restic restore`, `setfacl --restore`; porównanie `sha256sum`, `diff -r`, `getfacl` przed i po; aplikacja ponownie wyświetla odzyskane pliki z bazy; pomiar czasu odtworzenia (RTO) |
 
-## 4. Harmonogram
+## 4. Elementy wyróżniające projekt
+
+Elementy wyróżniające nie są dodatkowymi wymaganiami. Każdy z nich wzmacnia dowody kilku wymagań
+i opiera się na mechanizmach systemu operacyjnego, a nie wyłącznie na kodzie aplikacji.
+
+### 4.1. Dziennik przyjęć z łańcuchem skrótów i podpisane pokwitowania
+
+| Składnik | Realizacja | Mechanizm OS / wymaganie |
+|---|---|---|
+| `ledger.jsonl` | jeden wpis JSON na zdarzenie (`seq`, czas, zdarzenie, konto, IP, SHA-256 pliku, `prev_hash`, `entry_hash`); zapisują go aplikacja i skaner | `chattr +a` (tylko dopisywanie, nawet dla właściciela), auditd obserwuje `chattr` i plik → R12, R14 |
+| pokwitowanie | JSON podpisany Ed25519 (biblioteka `cryptography`), do pobrania przez partnera; klucz publiczny pod `/pubkey` | klucz 0400 root, przekazywany usłudze przez systemd `LoadCredential=`, więc konto `safedrop-web` nie czyta pliku klucza bezpośrednio → R9; zależność `cryptography` w skanie Trivy → R11 |
+| zakotwiczenie | timer zapisuje codziennie ostatni `entry_hash` do journald i do kopii | wykrywa nawet przepisanie całego łańcucha → R4, R12 |
+| `safedrop-verify` | `ledger`: sprawdza łańcuch i wskazuje pierwszy zmieniony wpis; `receipt`: sprawdza podpis i plik; `restore`: porównuje `clean/` po odtworzeniu ze skrótami z łańcucha | dowód integralności → R13, R14, R21 |
+
+Demonstracja na obronie (na kopii VM): root zdejmuje `chattr +a` i podmienia wpis → `safedrop-verify ledger`
+wskazuje numer wpisu, auditd pokazuje, kto i kiedy zmienił atrybut, a pokwitowanie partnera nadal dowodzi
+oryginalnego skrótu.
+
+### 4.2. Pliki-pułapki (honeyfiles)
+
+- Pliki z wiarygodnymi, fałszywymi danymi: `clean/_archiwum/hasla_partnerow.xlsx` (widoczny dla `sd-reviewers`,
+  przynęta na ciekawskiego pracownika) i `/etc/safedrop/backup_credentials.txt`.
+- Reguła auditd: `-a always,exit -F path=… -F perm=rwa -F auid>=1000 -F auid!=unset -k honeyfile`. Filtr `auid`
+  pomija skaner i kopię zapasową uruchamiane przez systemd, czyli eliminuje fałszywe alarmy.
+- `safedrop-honeywatch.timer` co minutę wywołuje `ausearch -k honeyfile --checkpoint` i przy nowym trafieniu
+  zapisuje `logger -p auth.crit "SAFEDROP HONEYFILE …"` z kontem, procesem i czasem.
+- Dowód: kontrolowane otwarcie pułapki z konta `reviewer1` → alarm → odtworzenie przebiegu z auditd (R13);
+  odczyt przez skaner i restic nie generuje alarmu (R12, R14).
+
+## 5. Harmonogram
 
 | Tydzień | Termin | Zakres prac | Wymagania |
 |---|---|---|---|
 | 0 | 26–29.11.2026 | opis systemu do akceptacji, repozytorium, dokumentacja | 1 (wstępnie) |
 | 1 | 30.11–06.12 | instalacja VM i sieci, **zapis stanu bazowego** (procesy, porty, usługi), uruchomienie logowania, kopia robocza `/etc`, konta, grupy, prawa, ACL | 2, 3, 5 (przed) |
 | 2 | 07–13.12 | aplikacja Flask z SQLite i kontami aplikacji, nginx z TLS, unity systemd, ograniczenie usług, diagnostyka procesu | 4, 5, 10 |
-| 3 | 14–20.12 | ClamAV, `safedrop-scanner.path`, kwarantanna, dzienniki (rsyslog, auditd), zdarzenie bezpieczeństwa | 6, 7, 12, 13 |
-| 4 | 21.12–03.01 | sysctl i moduły, sandboxing systemd i AppArmor, Bandit i Trivy (okres świąteczny, tydzień buforowy) | 8, 9, 11 |
+| 3 | 14–20.12 | ClamAV, `safedrop-scanner.path`, kwarantanna, dzienniki (rsyslog, auditd), zdarzenie bezpieczeństwa; **dziennik przyjęć z łańcuchem i `chattr +a`, pliki-pułapki** | 6, 7, 12, 13 |
+| 4 | 21.12–03.01 | sysctl i moduły, sandboxing systemd i AppArmor, **podpisane pokwitowania z `LoadCredential=`**, Bandit i Trivy (okres świąteczny, tydzień buforowy) | 8, 9, 11 |
 | 5 | 04–10.01.2027 | SFTP z chroot, Nmap i ssh-audit, kontrolowana nieprawidłowość i poprawka, nftables z licznikami i logami | 16, 17, 18, 19 |
-| 6 | 11–17.01 | polityka audytu, Lynis, poprawki, kopia i odtwarzanie, końcowa kontrola usług, sprawozdanie PDF, archiwum ZIP, **oddanie** | 14, 15, 20, 21 |
+| 6 | 11–17.01 | polityka audytu, Lynis, poprawki, kopia i odtwarzanie, **`safedrop-verify restore`**, końcowa kontrola usług, sprawozdanie PDF, archiwum ZIP, **oddanie** | 14, 15, 20, 21 |
 | 7 | do ostatnich zajęć | próba obrony: każdy test z `evidence/` wykonany na żywo; środowisko utrzymane do końca obrony | – |
 
-## 5. Dokumentowanie i oddanie
+## 6. Dokumentowanie i oddanie
 
 - Na bieżąco: `evidence/RXX/` zawiera `polecenia.md` (polecenia w kolejności wykonania, przygotowanie stanu
   początkowego, wynik oczekiwany i uzyskany, interpretacja, status) oraz pliki z wynikami przed i po.

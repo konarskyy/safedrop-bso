@@ -9,6 +9,16 @@ automatycznie skanowany ClamAV-em. Plik czysty jest udostępniany pracownikom do
 kwarantanny, którą obsługuje wyłącznie administrator bezpieczeństwa. Aplikacja zapisuje metadane każdego pliku
 w bazie SQLite: kto wgrał plik, kiedy, sumę SHA-256 i status.
 
+**Element wyróżniający: odporny na manipulację dziennik przyjęć i pliki-pułapki.**
+- Każde zdarzenie (przyjęcie, wynik skanu, kwarantanna) trafia do dziennika `ledger.jsonl`, w którym każdy wpis
+  zawiera skrót SHA-256 poprzedniego. Plik ma atrybut `chattr +a`, więc można do niego tylko dopisywać.
+- Partner otrzymuje **pokwitowanie podpisane kluczem Ed25519** (plik, skrót, czas, wynik skanu). Dzięki temu
+  może udowodnić dostarczenie pliku, a firma, że plik nie został podmieniony.
+- Narzędzie `safedrop-verify` wskazuje miejsce przerwania łańcucha, sprawdza pokwitowania oraz zgodność
+  danych odtworzonych z kopii.
+- Atrakcyjnie nazwane **pliki-pułapki** (np. `hasla_partnerow.xlsx`) są obserwowane przez auditd. Każdy dostęp
+  do nich z konta użytkownika generuje alarm krytyczny, co pozwala wykryć nadużycie uprawnień przez osobę z wewnątrz.
+
 ```mermaid
 flowchart LR
   subgraph K["Klient testowy (VM, Ubuntu Desktop)"]
@@ -33,6 +43,8 @@ flowchart LR
   P -- SFTP --> FW --> SSH --> I
   A -- SSH --> FW
   W --- DB
+  W & SC -- zdarzenia --> LG[("ledger.jsonl<br/>łańcuch SHA-256, chattr +a")]
+  W -. podpisane pokwitowanie Ed25519 .-> P
   I --> SC
   SC -- czysty --> C
   SC -- EICAR / zagrożenie --> Q
@@ -53,7 +65,9 @@ flowchart LR
 
 **Dane chronione.**
 - Pliki partnerów w `/srv/safedrop/{incoming,clean,quarantine}`.
-- Baza `/var/lib/safedrop/safedrop.db` (metadane i skróty haseł kont aplikacji).
+- Baza `/var/lib/safedrop/safedrop.db` (metadane i skróty haseł kont aplikacji) oraz dziennik przyjęć
+  `/var/lib/safedrop/ledger.jsonl`.
+- Klucz prywatny do podpisywania pokwitowań (`/etc/safedrop/keys/`, przekazywany usłudze przez `LoadCredential=`).
 - Konfiguracja `/etc/safedrop`, klucze SSH i certyfikat TLS.
 - Dzienniki zdarzeń.
 
@@ -72,6 +86,8 @@ flowchart LR
 | przejęcie procesu aplikacji web (np. path traversal) | konto `nologin`, sandboxing systemd i AppArmor, analiza Bandit/Trivy (R9, R11) |
 | zgadywanie haseł SSH, dostęp do portów wewnętrznych | nftables: tylko 443 i 22 (22 z limitem prób, tylko z sieci laboratoryjnej), port 8000 niedostępny z zewnątrz (R18, R19) |
 | utrata lub uszkodzenie danych | restic, eksport SQLite, zapis ACL, test odtworzenia (R20, R21) |
+| spór o dostarczenie pliku, podmiana pliku lub zatarcie śladów w logach | łańcuch skrótów w `ledger.jsonl` z `chattr +a`, podpisane pokwitowania, `safedrop-verify` (R12–R14, R21) |
+| nadużycie uprawnień przez pracownika lub intruza z dostępem do konta | pliki-pułapki pod nadzorem auditd, alarm w journald (R12, R13) |
 
 **Zasady dostępu i potrzebne połączenia.**
 - Klient → 443/tcp (HTTPS): partnerzy i pracownicy.
@@ -81,7 +97,8 @@ flowchart LR
 - Pozostały ruch przychodzący jest odrzucany.
 
 **Co odzyskać po awarii.**
-- Katalog `clean/` (z ACL) i bazę SQLite (eksport `.backup`).
+- Katalog `clean/` (z ACL), bazę SQLite (eksport `.backup`) i dziennik `ledger.jsonl`. Po odtworzeniu
+  `safedrop-verify` potwierdza zgodność plików ze skrótami zapisanymi w łańcuchu.
 - Konfigurację: `/etc/safedrop`, unity systemd, nginx, `sshd_config.d`, `nftables.conf`.
 - Kopia trafia do `/backup/restic`, poza katalogiem danych, z dostępem tylko dla roota i `sd-secadmin`.
 
