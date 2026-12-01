@@ -21,12 +21,12 @@ w bazie SQLite: kto wgrał plik, kiedy, sumę SHA-256 i status.
 
 ```mermaid
 flowchart LR
-  subgraph K["Klient testowy (VM, Ubuntu Desktop)"]
+  subgraph K["Klient testowy (VM, Ubuntu Desktop 26.04)"]
     P[partner – przeglądarka / sftp]
     A[admin – ssh]
     T[Nmap, ssh-audit, curl]
   end
-  subgraph S["safedrop-srv – Ubuntu Server 24.04 ARM64 (UTM)"]
+  subgraph S["safedrop-srv – Ubuntu Server 26.10 ARM64 (UTM)"]
     FW[nftables]
     N[nginx :443]
     W["safedrop-web<br/>Flask + gunicorn 127.0.0.1:8000"]

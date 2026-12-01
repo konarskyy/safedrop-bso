@@ -19,8 +19,8 @@
 | Element | Wybór |
 |---|---|
 | Wirtualizacja | UTM na macOS (Apple Silicon), sieć host-only odizolowana od gospodarza i innych urządzeń |
-| Główna VM `safedrop-srv` | Ubuntu Server 24.04 LTS ARM64, 2 vCPU, 4 GB RAM, osobny dysk lub katalog `/backup` |
-| Klient testowy | druga VM z Ubuntu Desktop: Nmap, ssh-audit, curl, sftp, nc |
+| Główna VM `safedrop-srv` | Ubuntu Server 26.10 ARM64, 2 vCPU, 4 GB RAM, dysk 32 GB + osobny dysk 10 GB na `/backup` |
+| Klient testowy `safedrop-client` | Ubuntu Desktop 26.04.1 LTS ARM64, 2 vCPU, 3 GB RAM, 30 GB: Nmap, ssh-audit, curl, sftp, nc |
 | Usługi | nginx, Flask + gunicorn, SQLite, ClamAV (`clamscan` + `clamav-freshclam`), OpenSSH, nftables, AppArmor, journald/rsyslog/auditd, restic |
 | Cofanie zmian | klon VM w UTM przed tygodniem 4 (hardening) i 5 (SSH, zapora) oraz przed testami odtwarzania |
 
