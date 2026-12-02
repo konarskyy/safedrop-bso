@@ -26,7 +26,7 @@ flowchart LR
     A[admin – ssh]
     T[Nmap, ssh-audit, curl]
   end
-  subgraph S["safedrop-srv – Ubuntu Server 26.10 ARM64 (UTM)"]
+  subgraph S["safedrop-srv – Ubuntu Server 26.04 LTS ARM64 (UTM)"]
     FW[nftables]
     N[nginx :443]
     W["safedrop-web<br/>Flask + gunicorn 127.0.0.1:8000"]

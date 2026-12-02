@@ -1,8 +1,8 @@
 # SafeDrop – bezpieczny punkt przyjmowania plików (projekt BSO)
 
-Partnerzy wgrywają pliki do SafeDrop przez HTTPS lub SFTP. Każdy plik jest automatycznie skanowany programem ClamAV, a pliki podejrzane trafiają do wydzielonej kwarantanny, zanim zostaną udostępnione dalej. Usługa działa na Ubuntu Server 26.10 ARM64 w UTM.
+Partnerzy wgrywają pliki do SafeDrop przez HTTPS lub SFTP. Każdy plik jest automatycznie skanowany programem ClamAV, a pliki podejrzane trafiają do wydzielonej kwarantanny, zanim zostaną udostępnione dalej. Usługa działa na Ubuntu Server 26.04 LTS ARM64 w UTM.
 
-*EN: SafeDrop is a secure file intake point. Partners upload files over HTTPS/SFTP, files are scanned by ClamAV and suspicious files are quarantined, running on hardened Ubuntu Server 26.10 ARM64 in UTM.*
+*EN: SafeDrop is a secure file intake point. Partners upload files over HTTPS/SFTP, files are scanned by ClamAV and suspicious files are quarantined, running on hardened Ubuntu Server 26.04 LTS ARM64 in UTM.*
 
 ## Struktura repozytorium
 
