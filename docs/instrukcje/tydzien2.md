@@ -61,6 +61,10 @@ mkdir -p ~/evidence
 
 Przykład: `dowod R04_usluga.txt systemctl status ssh.socket --no-pager`
 
+> ⚠️ `dowod` zapisuje tylko **jedno** polecenie. Jeśli używasz `|`, `&&` albo `||`, opakuj całość w `sh -c '...'`,
+> bo inaczej dalsza część wykona się poza funkcją i jej wynik nie trafi do pliku. Przykład:
+> `dowod R12_upload.txt sh -c 'journalctl -u safedrop-web --no-pager | grep UPLOAD'`
+
 > ⚠️ Nie używaj `dowod` ani `| tee` przy `apt install`. W tygodniu 1 taki zapis wstrzymał proces `apt`.
 
 ## 4. Instalacja pakietów
@@ -127,10 +131,11 @@ SAFEDROP_MAX_MB=20
 
 Sprawdź uprawnienia z punktu widzenia różnych kont:
 ```bash
-dowod R03_sekret.txt ls -l /etc/safedrop/safedrop.env
+dowod R03_sekret.txt ls -l /etc/safedrop/safedrop.env                                  # jako sdadmin: Permission denied (tez dowod!)
+dowod R03_sekret.txt sudo ls -l /etc/safedrop/safedrop.env                             # wlasciciel i prawa
 dowod R03_sekret.txt getfacl -p /etc/safedrop
 dowod R03_sekret.txt sudo runuser -u secadmin1 -- cat /etc/safedrop/safedrop.env      # oczekiwane: Permission denied
-dowod R03_sekret.txt sudo runuser -u safedrop-web -- test -r /etc/safedrop/safedrop.env && echo "safedrop-web: odczyt OK"
+dowod R03_sekret.txt sudo runuser -u safedrop-web -- sh -c 'test -r /etc/safedrop/safedrop.env && echo "safedrop-web: odczyt OK" || echo "safedrop-web: BRAK odczytu"'
 ```
 
 > ❓ `secadmin1` może wylistować `/etc/safedrop` (ACL `g:sd-secadmin:r-x` na katalogu), ale nie odczyta klucza.
@@ -159,13 +164,18 @@ done
 Sprawdź:
 ```bash
 dowod R02_konta_aplikacji.txt sudo sqlite3 /var/lib/safedrop/safedrop.db 'SELECT id,login,role,active,created_at FROM users;'
-dowod R02_konta_aplikacji.txt getent passwd alfa analityk || echo "brak w /etc/passwd - to konta aplikacji, nie systemowe"
-dowod R03_baza.txt ls -l /var/lib/safedrop
-dowod R03_baza.txt getfacl -p /var/lib/safedrop/safedrop.db
+dowod R02_konta_aplikacji.txt sh -c 'getent passwd alfa beta analityk || echo "brak w /etc/passwd - to konta aplikacji, nie systemowe"'
+dowod R03_baza.txt sudo ls -l /var/lib/safedrop
+dowod R03_baza.txt sudo getfacl -p /var/lib/safedrop/safedrop.db
 ```
 
 **Oczekiwany wynik:** `safedrop.db` należy do `safedrop-web`, a z domyślnego ACL katalogu dziedziczy `user:safedrop-scan:rw-`.
 Skaner w tygodniu 3 będzie aktualizował statusy plików.
+
+> ⚠️ **Pułapka maski ACL.** Jeśli `getfacl` pokazuje `user:safedrop-scan:rw-	#effective:r--` i `mask::r--`, skaner
+> faktycznie ma tylko odczyt. Maskę wyznaczają bity grupy trybu pliku przy jego tworzeniu (tu `0640`).
+> Naprawa: `sudo chmod g+w /var/lib/safedrop/safedrop.db` (przy pliku z ACL `chmod` na grupie zmienia **maskę**).
+> Na przyszłość usługa ma `UMask=0007` (p. 7).
 
 ## 7. Jednostka systemd `safedrop-web.service`
 
@@ -186,12 +196,17 @@ EnvironmentFile=/etc/safedrop/safedrop.env
 ExecStart=/opt/safedrop/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 --access-logfile - 'safedrop:create_app()'
 Restart=on-failure
 RestartSec=3
-UMask=0027
+UMask=0007
 
 [Install]
 WantedBy=multi-user.target
 ```
 
+> **Dlaczego `UMask=0007`, a nie `0027`?** Pliki, które tworzy usługa (baza SQLite i jej pliki `-journal`), muszą
+> mieć bit zapisu dla grupy. Od bitów grupy zależy **maska ACL** nowego pliku, a maska ogranicza wpis
+> `user:safedrop-scan:rw-` odziedziczony z katalogu. Przy `0027` skaner dostałby efektywnie tylko `r--`.
+> Dostęp „others” i tak jest zamknięty (`7` na końcu), a pliki uploadu aplikacja tworzy jawnie z trybem `0640`.
+>
 > Celowo **nie** dodajemy jeszcze żadnego utwardzenia (`ProtectSystem=` itp.). W tygodniu 4 zrobimy to drop-inem
 > i porównamy `systemd-analyze security` **przed i po** (R9). Teraz zapisujemy stan „przed”.
 
@@ -290,7 +305,7 @@ Potem otwórz w przeglądarce klienta `https://192.168.128.2`, zaakceptuj ostrze
 ```bash
 dowod R12_upload.txt sudo ls -l /srv/safedrop/incoming
 dowod R12_upload.txt sudo sqlite3 /var/lib/safedrop/safedrop.db 'SELECT uuid,orig_name,size,sha256,status,client_ip,received_at FROM uploads;'
-dowod R12_upload.txt journalctl -u safedrop-web.service --since "15 min ago" --no-pager | grep -E 'LOGIN|UPLOAD'
+dowod R12_upload.txt sh -c "journalctl -u safedrop-web.service --since '15 min ago' --no-pager | grep -E 'LOGIN|UPLOAD'"
 dowod R12_upload.txt sudo tail -n 5 /var/log/nginx/safedrop_access.log
 ```
 
@@ -320,7 +335,7 @@ dowod R04_usluga.txt systemctl show -p MainPID safedrop-web.service
 dowod R04_usluga.txt sudo systemctl restart safedrop-web.service
 sleep 2
 dowod R04_usluga.txt systemctl show -p MainPID safedrop-web.service                         # inny PID niz wyzej
-dowod R04_usluga.txt journalctl -u safedrop-web.service --since "5 min ago" --no-pager | grep -E 'Stopp|Start|Listening'
+dowod R04_usluga.txt sh -c "journalctl -u safedrop-web.service --since '5 min ago' --no-pager | grep -E 'Stopp|Start|Listening'"
 ```
 
 **Autostart:** zrestartuj serwer (`sudo reboot`), zaloguj się ponownie i bez ręcznego uruchamiania sprawdź:
@@ -380,7 +395,7 @@ związku z bezpieczeństwem.*
 ```bash
 PID=$(systemctl show -p MainPID --value safedrop-web.service); echo "Master PID: $PID"
 dowod R10_proces.txt ps -o pid,ppid,user,group,etime,args --pid "$PID" --ppid "$PID"
-dowod R10_proces.txt sh -c "tr '\0' ' ' < /proc/$PID/cmdline; echo"
+dowod R10_proces.txt sh -c "tr '\0' ' ' < /proc/$PID/cmdline; echo"     # tu sh -c jest potrzebne przez '<'
 dowod R10_proces.txt grep -E '^(Name|PPid|Uid|Gid|Groups|CapInh|CapPrm|CapEff|NoNewPrivs|Seccomp)' /proc/$PID/status
 dowod R10_proces.txt sudo ls -l /proc/$PID/cwd /proc/$PID/exe
 dowod R10_proces.txt sudo ls -l /proc/$PID/fd
