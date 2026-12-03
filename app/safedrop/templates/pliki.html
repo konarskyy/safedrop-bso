@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Pliki - SafeDrop{% endblock %}
+{% block content %}
+<h1>Pliki zweryfikowane</h1>
+{% if rows %}
+<table>
+<tr><th>Nazwa</th><th>SHA-256</th><th>Data</th></tr>
+{% for r in rows %}
+<tr><td>{{ r.orig_name }}</td><td>{{ r.sha256 }}</td><td>{{ r.received_at }}</td></tr>
+{% endfor %}
+</table>
+{% else %}<p>Brak czystych plików.</p>{% endif %}
+<p>Pliki w kwarantannie: {{ quarantined }}</p>
+{% endblock %}

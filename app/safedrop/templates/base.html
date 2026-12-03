@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}SafeDrop{% endblock %}</title>
+<style>
+body{font-family:sans-serif;max-width:48rem;margin:2rem auto;padding:0 1rem}
+nav{display:flex;gap:1rem;align-items:center;border-bottom:1px solid #ccc;padding-bottom:.5rem;margin-bottom:1rem}
+nav form{margin-left:auto}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid #ccc;padding:.3rem;text-align:left;word-break:break-all}
+.msg{background:#eef;padding:.5rem;margin:.5rem 0}
+.err{background:#fee;padding:.5rem;margin:.5rem 0}
+</style>
+</head>
+<body>
+<nav>
+<strong>SafeDrop</strong>
+{% if user %}
+  {% if user.role == 'partner' %}<a href="{{ url_for('views.upload') }}">Prześlij</a> <a href="{{ url_for('views.moje') }}">Moje pliki</a>{% endif %}
+  {% if user.role == 'reviewer' %}<a href="{{ url_for('views.pliki') }}">Pliki</a>{% endif %}
+  <form method="post" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <span>{{ user.login }} ({{ user.role }})</span> <button type="submit">Wyloguj</button>
+  </form>
+{% endif %}
+</nav>
+{% with messages = get_flashed_messages() %}
+  {% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}
+{% endwith %}
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+{% block content %}{% endblock %}
+</body>
+</html>

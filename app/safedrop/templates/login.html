@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Logowanie - SafeDrop{% endblock %}
+{% block content %}
+<h1>Logowanie</h1>
+<form method="post" action="{{ url_for('auth.login') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p><label>Login<br><input name="login" maxlength="64" required autofocus autocomplete="username"></label></p>
+  <p><label>Hasło<br><input type="password" name="password" required autocomplete="current-password"></label></p>
+  <button type="submit">Zaloguj</button>
+</form>
+{% endblock %}

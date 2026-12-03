@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Moje pliki - SafeDrop{% endblock %}
+{% block content %}
+<h1>Moje pliki</h1>
+{% if rows %}
+<table>
+<tr><th>Nazwa</th><th>Status</th><th>Rozmiar (B)</th><th>SHA-256</th><th>Data</th></tr>
+{% for r in rows %}
+<tr><td>{{ r.orig_name }}</td><td>{{ r.status }}</td><td>{{ r.size }}</td><td>{{ r.sha256 }}</td><td>{{ r.received_at }}</td></tr>
+{% endfor %}
+</table>
+{% else %}<p>Brak przesłanych plików.</p>{% endif %}
+{% endblock %}
