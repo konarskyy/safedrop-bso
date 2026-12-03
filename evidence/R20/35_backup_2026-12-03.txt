@@ -1,0 +1,7 @@
+TARGET  SOURCE   FSTYPE OPTIONS
+/backup /dev/vdb ext4   rw,nosuid,nodev,noexec,relatime
+ls: cannot open file '/backup/restic': Permission denied
+drwxr-x--- 4 root sd-secadmin 4096 Dec  3 12:56 /backup
+UUID=52ee27a9-1ed9-4143-a492-9e312e688797 /backup ext4 defaults,nodev,nosuid,noexec,nofail 0 2
+NAME FSTYPE FSVER LABEL           UUID                                 FSAVAIL FSUSE% MOUNTPOINTS
+vdb  ext4   1.0   safedrop-backup 52ee27a9-1ed9-4143-a492-9e312e688797    9.2G     0% /backup

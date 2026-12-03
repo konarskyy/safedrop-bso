@@ -1,0 +1,95 @@
+[OK] /srv/safedrop root:root 0755 (ACL ustawione od nowa)
+[OK] /srv/safedrop/incoming safedrop-scan:safedrop-scan 2770 (ACL ustawione od nowa)
+[OK] /srv/safedrop/clean safedrop-scan:sd-reviewers 2750 (ACL ustawione od nowa)
+[OK] /srv/safedrop/quarantine safedrop-scan:sd-secadmin 2770 (ACL ustawione od nowa)
+[OK] /var/lib/safedrop safedrop-web:safedrop-web 0750 (ACL ustawione od nowa)
+[OK] /etc/safedrop root:safedrop-web 0750 (ACL ustawione od nowa)
+[OK] Utworzono /srv/safedrop/clean/faktura_2026_001.csv
+[OK] Utworzono /srv/safedrop/clean/raport_q4.txt
+[OK] Zapisano /var/lib/safedrop/clean.sha256
+
+== getfacl ==
+# file: /srv/safedrop
+# owner: root
+# group: root
+user::rwx
+group::r-x
+other::r-x
+
+# file: /srv/safedrop/incoming
+# owner: safedrop-scan
+# group: safedrop-scan
+# flags: -s-
+user::rwx
+user:safedrop-web:rwx
+group::rwx
+mask::rwx
+other::---
+default:user::rwx
+default:user:safedrop-scan:rwx
+default:user:safedrop-web:rwx
+default:group::---
+default:mask::rwx
+default:other::---
+
+# file: /srv/safedrop/clean
+# owner: safedrop-scan
+# group: sd-reviewers
+# flags: -s-
+user::rwx
+user:safedrop-web:r-x
+group::r-x
+group:sd-secadmin:r-x
+mask::r-x
+other::---
+default:user::rwx
+default:user:safedrop-scan:rwx
+default:user:safedrop-web:r-x
+default:group::r-x
+default:group:sd-secadmin:r-x
+default:group:sd-reviewers:r-x
+default:mask::rwx
+default:other::---
+
+# file: /srv/safedrop/quarantine
+# owner: safedrop-scan
+# group: sd-secadmin
+# flags: -s-
+user::rwx
+group::rwx
+other::---
+
+# file: /var/lib/safedrop
+# owner: safedrop-web
+# group: safedrop-web
+user::rwx
+user:safedrop-scan:rwx
+group::r-x
+mask::rwx
+other::---
+default:user::rwx
+default:user:safedrop-scan:rw-
+default:user:safedrop-web:rw-
+default:group::r-x
+default:mask::rwx
+default:other::---
+
+# file: /etc/safedrop
+# owner: root
+# group: safedrop-web
+user::rwx
+group::r-x
+group:sd-secadmin:r-x
+mask::r-x
+other::---
+
+
+== tree ==
+[drwxr-xr-x root     root    ]  /srv/safedrop
+├── [drwxr-s--- safedrop-scan sd-reviewers]  clean
+│   ├── [-rw-rw---- safedrop-scan sd-reviewers]  faktura_2026_001.csv
+│   └── [-rw-rw---- safedrop-scan sd-reviewers]  raport_q4.txt
+├── [drwxrws--- safedrop-scan safedrop-scan]  incoming
+└── [drwxrws--- safedrop-scan sd-secadmin]  quarantine
+
+4 directories, 2 files

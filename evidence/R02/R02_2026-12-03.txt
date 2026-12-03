@@ -1,0 +1,235 @@
+# Test: R02 konta i grupy
+# Data:     2026-12-03 12:55:40 +0000
+# Host:     safedrop-srv
+# Uruchomil: uid=0(root) gid=0(root) groups=0(root)
+
+### Grupy
+$ getent group sd-partners sd-reviewers sd-secadmin
+sd-partners:x:984:partner1,partner2
+sd-reviewers:x:983:reviewer1,reviewer2
+sd-secadmin:x:982:secadmin1
+
+### id kont
+$ id sdadmin
+uid=1000(sdadmin) gid=1000(sdadmin) groups=1000(sdadmin),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users),101(lxd)
+$ id reviewer1
+uid=1001(reviewer1) gid=1001(reviewer1) groups=1001(reviewer1),983(sd-reviewers)
+$ id reviewer2
+uid=1002(reviewer2) gid=1002(reviewer2) groups=1002(reviewer2),983(sd-reviewers)
+$ id secadmin1
+uid=1003(secadmin1) gid=1003(secadmin1) groups=1003(secadmin1),982(sd-secadmin)
+$ id partner1
+uid=1004(partner1) gid=1004(partner1) groups=1004(partner1),984(sd-partners)
+$ id partner2
+uid=1005(partner2) gid=1005(partner2) groups=1005(partner2),984(sd-partners)
+$ id safedrop-web
+uid=999(safedrop-web) gid=981(safedrop-web) groups=981(safedrop-web)
+$ id safedrop-scan
+uid=995(safedrop-scan) gid=980(safedrop-scan) groups=980(safedrop-scan)
+
+### Powloka, status hasla, wygasanie
+--- sdadmin
+$ getent passwd sdadmin
+sdadmin:x:1000:1000:Kacper:/home/sdadmin:/bin/bash
+$ passwd -S sdadmin
+sdadmin P 2026-12-02 0 99999 7 -1
+$ chage -l sdadmin
+Last password change					: Dec 02, 2026
+Password expires					: never
+Password inactive					: never
+Account expires						: never
+Minimum number of days between password change		: 0
+Maximum number of days between password change		: 99999
+Number of days of warning before password expires	: 7
+--- reviewer1
+$ getent passwd reviewer1
+reviewer1:x:1001:1001:Analityk 1:/home/reviewer1:/bin/bash
+$ passwd -S reviewer1
+reviewer1 L 2026-12-03 0 99999 7 -1
+$ chage -l reviewer1
+Last password change					: Dec 03, 2026
+Password expires					: never
+Password inactive					: never
+Account expires						: never
+Minimum number of days between password change		: 0
+Maximum number of days between password change		: 99999
+Number of days of warning before password expires	: 7
+--- reviewer2
+$ getent passwd reviewer2
+reviewer2:x:1002:1002:Analityk 2:/home/reviewer2:/bin/bash
+$ passwd -S reviewer2
+reviewer2 L 2026-12-03 0 99999 7 -1
+$ chage -l reviewer2
+Last password change					: Dec 03, 2026
+Password expires					: never
+Password inactive					: never
+Account expires						: never
+Minimum number of days between password change		: 0
+Maximum number of days between password change		: 99999
+Number of days of warning before password expires	: 7
+--- secadmin1
+$ getent passwd secadmin1
+secadmin1:x:1003:1003:Administrator bezpieczenstwa:/home/secadmin1:/bin/bash
+$ passwd -S secadmin1
+secadmin1 L 2026-12-03 0 99999 7 -1
+$ chage -l secadmin1
+Last password change					: Dec 03, 2026
+Password expires					: never
+Password inactive					: never
+Account expires						: never
+Minimum number of days between password change		: 0
+Maximum number of days between password change		: 99999
+Number of days of warning before password expires	: 7
+--- partner1
+$ getent passwd partner1
+partner1:x:1004:1004:Partner Alfa sp. z o.o. (fikcyjny):/home/partner1:/usr/sbin/nologin
+$ passwd -S partner1
+partner1 L 2026-12-03 0 99999 7 -1
+$ chage -l partner1
+Last password change					: Dec 03, 2026
+Password expires					: never
+Password inactive					: never
+Account expires						: Jun 30, 2027
+Minimum number of days between password change		: 0
+Maximum number of days between password change		: 99999
+Number of days of warning before password expires	: 7
+--- partner2
+$ getent passwd partner2
+partner2:x:1005:1005:Partner Beta S.A. (fikcyjny):/home/partner2:/usr/sbin/nologin
+$ passwd -S partner2
+partner2 L 2026-12-03 0 99999 7 -1
+$ chage -l partner2
+Last password change					: Dec 03, 2026
+Password expires					: never
+Password inactive					: never
+Account expires						: Jun 30, 2027
+Minimum number of days between password change		: 0
+Maximum number of days between password change		: 99999
+Number of days of warning before password expires	: 7
+--- safedrop-web
+$ getent passwd safedrop-web
+safedrop-web:x:999:981:SafeDrop web:/nonexistent:/usr/sbin/nologin
+$ passwd -S safedrop-web
+safedrop-web L 2026-12-03 -1 -1 -1 -1
+$ chage -l safedrop-web
+Last password change					: Dec 03, 2026
+Password expires					: never
+Password inactive					: never
+Account expires						: never
+Minimum number of days between password change		: -1
+Maximum number of days between password change		: -1
+Number of days of warning before password expires	: -1
+--- safedrop-scan
+$ getent passwd safedrop-scan
+safedrop-scan:x:995:980:SafeDrop skaner:/nonexistent:/usr/sbin/nologin
+$ passwd -S safedrop-scan
+safedrop-scan L 2026-12-03 -1 -1 -1 -1
+$ chage -l safedrop-scan
+Last password change					: Dec 03, 2026
+Password expires					: never
+Password inactive					: never
+Account expires						: never
+Minimum number of days between password change		: -1
+Maximum number of days between password change		: -1
+Number of days of warning before password expires	: -1
+
+(oczekiwane: partner1 i partner2 -> Account expires: Jun 30, 2027)
+$ chage -l partner1 | grep 'Account expires'
+Account expires						: Jun 30, 2027
+$ chage -l partner2 | grep 'Account expires'
+Account expires						: Jun 30, 2027
+
+### sudo -l (uprawnienia sudo)
+$ sudo -l -U secadmin1
+User secadmin1 may run the following commands on safedrop-srv:
+    (root) /usr/bin/systemctl status safedrop-web.service, /usr/bin/systemctl restart safedrop-web.service, /usr/bin/systemctl status safedrop-scanner.service, /usr/bin/systemctl restart safedrop-scanner.service, /usr/bin/journalctl -u safedrop-web.service, /usr/bin/journalctl -u safedrop-scanner.service, /usr/sbin/ausearch -k safedrop
+
+$ sudo -l -U reviewer1
+User reviewer1 is not allowed to run sudo on safedrop-srv.
+
+$ sudo -l -U partner1
+User partner1 is not allowed to run sudo on safedrop-srv.
+
+### Plik sudoers
+-r--r----- 1 root root 518 Dec  3 12:55 /etc/sudoers.d/safedrop-secadmin
+# SafeDrop - uprawnienia administratorow bezpieczenstwa (grupa sd-secadmin).
+# Tylko jawne polecenia z pelnymi sciezkami i argumentami (bez wildcardow, bez NOPASSWD).
+%sd-secadmin ALL=(root) /usr/bin/systemctl status safedrop-web.service, /usr/bin/systemctl restart safedrop-web.service, /usr/bin/systemctl status safedrop-scanner.service, /usr/bin/systemctl restart safedrop-scanner.service, /usr/bin/journalctl -u safedrop-web.service, /usr/bin/journalctl -u safedrop-scanner.service, /usr/sbin/ausearch -k safedrop
+
+### Konta uslug: powloka i katalog domowy
+$ getent passwd safedrop-web | cut -d: -f6,7
+/nonexistent:/usr/sbin/nologin
+$ ls -ld /home/safedrop-web
+ls: cannot access '/home/safedrop-web': No such file or directory
+$ getent passwd safedrop-scan | cut -d: -f6,7
+/nonexistent:/usr/sbin/nologin
+$ ls -ld /home/safedrop-scan
+ls: cannot access '/home/safedrop-scan': No such file or directory
+
+### Login shell partner1
+$ getent passwd partner1 | cut -d: -f7
+/usr/sbin/nologin
+$ runuser -u partner1 -- /bin/true; echo $?
+0
+
+### Testy PASS/FAIL
+
+== [R02-T1] secadmin1 nalezy do sd-secadmin (oczekiwane: TAK)
+$ id -nG secadmin1 | tr ' ' '\n' | grep -qx sd-secadmin
+=> wynik: TAK (zgodne z oczekiwanym) [PASS]
+
+== [R02-T2] reviewer1 NIE nalezy do sd-secadmin (oczekiwane: NIE)
+$ id -nG reviewer1 | tr ' ' '\n' | grep -qx sd-secadmin
+=> wynik: NIE (zgodne z oczekiwanym) [PASS]
+
+== [R02-T3] partner1 ma powloke /usr/sbin/nologin (oczekiwane: TAK)
+$ [ "$(getent passwd partner1 | cut -d: -f7)" = /usr/sbin/nologin ]
+=> wynik: TAK (zgodne z oczekiwanym) [PASS]
+
+== [R02-T4] safedrop-web nie nalezy do zadnej grupy sd-* (oczekiwane: NIE)
+$ id -nG safedrop-web | tr ' ' '\n' | grep -q '^sd-'
+=> wynik: NIE (zgodne z oczekiwanym) [PASS]
+
+== [R02-T5] safedrop-scan nie nalezy do zadnej grupy sd-* (oczekiwane: NIE)
+$ id -nG safedrop-scan | tr ' ' '\n' | grep -q '^sd-'
+=> wynik: NIE (zgodne z oczekiwanym) [PASS]
+
+== [R02-T6] plik sudoers przechodzi visudo -c (oczekiwane: TAK)
+$ visudo -cf /etc/sudoers.d/safedrop-secadmin
+/etc/sudoers.d/safedrop-secadmin: parsed OK
+=> wynik: TAK (zgodne z oczekiwanym) [PASS]
+
+== [R02-T7] sudoers bez NOPASSWD i bez wildcardow (oczekiwane: NIE)
+$ grep -v '^#' /etc/sudoers.d/safedrop-secadmin | grep -E 'NOPASSWD|\*'
+=> wynik: NIE (zgodne z oczekiwanym) [PASS]
+
+== [R02-T8] partner1 wygasa 2027-06-30 (oczekiwane: TAK)
+$ [ "$(chage -l partner1 | grep 'Account expires' | cut -d: -f2 | xargs)" = 'Jun 30, 2027' ]
+=> wynik: TAK (zgodne z oczekiwanym) [PASS]
+
+== [R02-T9] partner2 wygasa 2027-06-30 (oczekiwane: TAK)
+$ [ "$(chage -l partner2 | grep 'Account expires' | cut -d: -f2 | xargs)" = 'Jun 30, 2027' ]
+=> wynik: TAK (zgodne z oczekiwanym) [PASS]
+
+== [R02-T10] konta uslug bez katalogu domowego (oczekiwane: NIE)
+$ test -d /home/safedrop-web -o -d /home/safedrop-scan
+=> wynik: NIE (zgodne z oczekiwanym) [PASS]
+
+== [R02-T11] konta uslug maja powloke nologin (oczekiwane: TAK)
+$ [ "$(getent passwd safedrop-web | cut -d: -f7)" = /usr/sbin/nologin ] && [ "$(getent passwd safedrop-scan | cut -d: -f7)" = /usr/sbin/nologin ]
+=> wynik: TAK (zgodne z oczekiwanym) [PASS]
+
+== [R02-T12] hasla kont zablokowane (L/LK w passwd -S) (oczekiwane: TAK)
+$ for u in reviewer1 reviewer2 secadmin1 partner1 partner2 safedrop-web safedrop-scan; do passwd -S $u | awk '{print $2}' | grep -qE '^(L|LK)$' || exit 1; done
+=> wynik: TAK (zgodne z oczekiwanym) [PASS]
+
+== [R02-T13] katalogi domowe 0750 (oczekiwane: TAK)
+$ for u in sdadmin reviewer1 reviewer2 secadmin1 partner1 partner2; do [ "$(stat -c %a /home/$u)" = 750 ] || exit 1; done
+=> wynik: TAK (zgodne z oczekiwanym) [PASS]
+
+== [R02-T14] partner1 moze uruchomic /bin/true (konto dziala) (oczekiwane: DOZWOLONE)
+$ runuser -u partner1 -- /bin/true
+=> wynik: DOZWOLONE (zgodne z oczekiwanym) [PASS]
+
+==============================
+PASS: 14  FAIL: 0

@@ -1,0 +1,38 @@
+[OK] Utworzono grupe sd-partners
+[OK] Utworzono grupe sd-reviewers
+[OK] Utworzono grupe sd-secadmin
+[OK] Utworzono konto uslugi safedrop-web
+[OK] Konto safedrop-web zablokowane (usermod -L)
+[OK] Utworzono konto uslugi safedrop-scan
+[OK] Konto safedrop-scan zablokowane (usermod -L)
+[OK] Utworzono uzytkownika reviewer1 (haslo zablokowane)
+[SKIP] reviewer1 juz w grupie sd-reviewers
+[OK] /home/reviewer1 ustawiony na 0750
+[OK] Utworzono uzytkownika reviewer2 (haslo zablokowane)
+[SKIP] reviewer2 juz w grupie sd-reviewers
+[OK] /home/reviewer2 ustawiony na 0750
+[OK] Utworzono uzytkownika secadmin1 (haslo zablokowane)
+[SKIP] secadmin1 juz w grupie sd-secadmin
+[OK] /home/secadmin1 ustawiony na 0750
+[OK] Utworzono uzytkownika partner1 (haslo zablokowane)
+[SKIP] partner1 juz w grupie sd-partners
+[OK] Konto partner1 wygasa 2027-06-30
+[OK] /home/partner1 ustawiony na 0750
+[OK] Utworzono uzytkownika partner2 (haslo zablokowane)
+[SKIP] partner2 juz w grupie sd-partners
+[OK] Konto partner2 wygasa 2027-06-30
+[OK] /home/partner2 ustawiony na 0750
+[OK] /home/sdadmin ustawiony na 0750
+/tmp/tmp.X9IvA8agYN: parsed OK
+[OK] Zainstalowano /etc/sudoers.d/safedrop-secadmin
+/etc/sudoers: parsed OK
+
+== Konta (id) ==
+uid=1000(sdadmin) gid=1000(sdadmin) groups=1000(sdadmin),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users),101(lxd)
+uid=1001(reviewer1) gid=1001(reviewer1) groups=1001(reviewer1),983(sd-reviewers)
+uid=1002(reviewer2) gid=1002(reviewer2) groups=1002(reviewer2),983(sd-reviewers)
+uid=1003(secadmin1) gid=1003(secadmin1) groups=1003(secadmin1),982(sd-secadmin)
+uid=1004(partner1) gid=1004(partner1) groups=1004(partner1),984(sd-partners)
+uid=1005(partner2) gid=1005(partner2) groups=1005(partner2),984(sd-partners)
+uid=999(safedrop-web) gid=981(safedrop-web) groups=981(safedrop-web)
+uid=995(safedrop-scan) gid=980(safedrop-scan) groups=980(safedrop-scan)

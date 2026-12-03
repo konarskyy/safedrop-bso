@@ -1,0 +1,183 @@
+# Test: R03 uprawnienia i ACL
+# Data:     2026-12-03 12:55:40 +0000
+# Host:     safedrop-srv
+# Uruchomil: uid=0(root) gid=0(root) groups=0(root)
+
+### Diagnostyka
+--- /srv/safedrop/incoming
+drwxrws---+ 2 safedrop-scan safedrop-scan 4096 Dec  3 12:55 /srv/safedrop/incoming
+safedrop-scan:safedrop-scan 2770 /srv/safedrop/incoming
+# file: /srv/safedrop/incoming
+# owner: safedrop-scan
+# group: safedrop-scan
+# flags: -s-
+user::rwx
+user:safedrop-web:rwx
+group::rwx
+mask::rwx
+other::---
+default:user::rwx
+default:user:safedrop-scan:rwx
+default:user:safedrop-web:rwx
+default:group::---
+default:mask::rwx
+default:other::---
+
+
+--- /srv/safedrop/clean
+drwxr-s---+ 2 safedrop-scan sd-reviewers 4096 Dec  3 12:55 /srv/safedrop/clean
+safedrop-scan:sd-reviewers 2750 /srv/safedrop/clean
+# file: /srv/safedrop/clean
+# owner: safedrop-scan
+# group: sd-reviewers
+# flags: -s-
+user::rwx
+user:safedrop-web:r-x
+group::r-x
+group:sd-secadmin:r-x
+mask::r-x
+other::---
+default:user::rwx
+default:user:safedrop-scan:rwx
+default:user:safedrop-web:r-x
+default:group::r-x
+default:group:sd-secadmin:r-x
+default:group:sd-reviewers:r-x
+default:mask::rwx
+default:other::---
+
+
+--- /srv/safedrop/quarantine
+drwxrws--- 2 safedrop-scan sd-secadmin 4096 Dec  3 12:55 /srv/safedrop/quarantine
+safedrop-scan:sd-secadmin 2770 /srv/safedrop/quarantine
+# file: /srv/safedrop/quarantine
+# owner: safedrop-scan
+# group: sd-secadmin
+# flags: -s-
+user::rwx
+group::rwx
+other::---
+
+
+--- /var/lib/safedrop
+drwxrwx---+ 2 safedrop-web safedrop-web 4096 Dec  3 12:55 /var/lib/safedrop
+safedrop-web:safedrop-web 770 /var/lib/safedrop
+# file: /var/lib/safedrop
+# owner: safedrop-web
+# group: safedrop-web
+user::rwx
+user:safedrop-scan:rwx
+group::r-x
+mask::rwx
+other::---
+default:user::rwx
+default:user:safedrop-scan:rw-
+default:user:safedrop-web:rw-
+default:group::r-x
+default:mask::rwx
+default:other::---
+
+
+--- /etc/safedrop
+drwxr-x---+ 2 root safedrop-web 4096 Dec  3 12:55 /etc/safedrop
+root:safedrop-web 750 /etc/safedrop
+# file: /etc/safedrop
+# owner: root
+# group: safedrop-web
+user::rwx
+group::r-x
+group:sd-secadmin:r-x
+mask::r-x
+other::---
+
+
+### Przypadki testowe
+
+== [R03-T1] reviewer1 czyta plik z clean/ (oczekiwane: DOZWOLONE)
+$ runuser -u reviewer1 -- cat /srv/safedrop/clean/raport_q4.txt
+Raport Q4 (dane syntetyczne, fikcyjne)
+Liczba przyjetych plikow: 42
+Liczba plikow w kwarantannie: 1
+Status: bez uwag
+=> wynik: DOZWOLONE (zgodne z oczekiwanym) [PASS]
+
+== [R03-T2] reviewer1 tworzy plik w clean/ (oczekiwane: ZABRONIONE)
+$ runuser -u reviewer1 -- sh -c echo x > /srv/safedrop/clean/test_reviewer.txt
+sh: 1: cannot create /srv/safedrop/clean/test_reviewer.txt: Permission denied
+=> wynik: ZABRONIONE (zgodne z oczekiwanym) [PASS]
+
+== [R03-T3] reviewer1 listuje quarantine/ (oczekiwane: ZABRONIONE)
+$ runuser -u reviewer1 -- ls /srv/safedrop/quarantine
+ls: cannot open directory '/srv/safedrop/quarantine': Permission denied
+=> wynik: ZABRONIONE (zgodne z oczekiwanym) [PASS]
+
+== [R03-T4] reviewer1 listuje incoming/ (oczekiwane: ZABRONIONE)
+$ runuser -u reviewer1 -- ls /srv/safedrop/incoming
+ls: cannot open directory '/srv/safedrop/incoming': Permission denied
+=> wynik: ZABRONIONE (zgodne z oczekiwanym) [PASS]
+
+== [R03-T5] partner1 listuje clean/ (oczekiwane: ZABRONIONE)
+$ runuser -u partner1 -- ls /srv/safedrop/clean
+ls: cannot open directory '/srv/safedrop/clean': Permission denied
+=> wynik: ZABRONIONE (zgodne z oczekiwanym) [PASS]
+
+== [R03-T6] secadmin1 listuje quarantine/ (oczekiwane: DOZWOLONE)
+$ runuser -u secadmin1 -- ls /srv/safedrop/quarantine
+=> wynik: DOZWOLONE (zgodne z oczekiwanym) [PASS]
+
+== [R03-T7] secadmin1 czyta clean/faktura_2026_001.csv (przez ACL) (oczekiwane: DOZWOLONE)
+$ runuser -u secadmin1 -- cat /srv/safedrop/clean/faktura_2026_001.csv
+nr_faktury,kontrahent,kwota_pln,data
+FV/2026/001,Partner Alfa sp. z o.o. (fikcyjny),1230.00,2026-01-15
+FV/2026/002,Partner Beta S.A. (fikcyjny),4560.50,2026-01-20
+FV/2026/003,Partner Alfa sp. z o.o. (fikcyjny),780.25,2026-02-03
+=> wynik: DOZWOLONE (zgodne z oczekiwanym) [PASS]
+
+== [R03-T8] secadmin1 listuje /etc/safedrop (oczekiwane: DOZWOLONE)
+$ runuser -u secadmin1 -- ls /etc/safedrop
+=> wynik: DOZWOLONE (zgodne z oczekiwanym) [PASS]
+
+== [R03-T9] reviewer1 listuje /etc/safedrop (oczekiwane: ZABRONIONE)
+$ runuser -u reviewer1 -- ls /etc/safedrop
+ls: cannot open directory '/etc/safedrop': Permission denied
+=> wynik: ZABRONIONE (zgodne z oczekiwanym) [PASS]
+
+== [R03-T10] safedrop-web tworzy plik w incoming/ (oczekiwane: DOZWOLONE)
+$ runuser -u safedrop-web -- sh -c echo test > /srv/safedrop/incoming/test_web_upload.txt
+=> wynik: DOZWOLONE (zgodne z oczekiwanym) [PASS]
+
+== [R03-T10b] ACL pliku utworzonego przez safedrop-web (dziedziczenie, oczekiwane: u:safedrop-scan:rwx)
+$ getfacl -p /srv/safedrop/incoming/test_web_upload.txt
+# file: /srv/safedrop/incoming/test_web_upload.txt
+# owner: safedrop-web
+# group: safedrop-scan
+user::rw-
+user:safedrop-scan:rwx	#effective:rw-
+user:safedrop-web:rwx	#effective:rw-
+group::---
+mask::rw-
+other::---
+=> wynik: ACL odziedziczone (zgodne z oczekiwanym) [PASS]
+
+== [R03-T11] safedrop-web zapisuje do clean/ (oczekiwane: ZABRONIONE)
+$ runuser -u safedrop-web -- sh -c echo x > /srv/safedrop/clean/test_web.txt
+sh: 1: cannot create /srv/safedrop/clean/test_web.txt: Permission denied
+=> wynik: ZABRONIONE (zgodne z oczekiwanym) [PASS]
+
+== [R03-T12] partner1 zapisuje do incoming/ bezposrednio (oczekiwane: ZABRONIONE)
+$ runuser -u partner1 -- sh -c echo x > /srv/safedrop/incoming/test_partner.txt
+sh: 1: cannot create /srv/safedrop/incoming/test_partner.txt: Permission denied
+=> wynik: ZABRONIONE (zgodne z oczekiwanym) [PASS]
+
+== [R03-T13] safedrop-scan usuwa plik z incoming/ (skaner przenosi/usuwa pliki) (oczekiwane: DOZWOLONE)
+$ runuser -u safedrop-scan -- rm /srv/safedrop/incoming/test_web_upload.txt
+=> wynik: DOZWOLONE (zgodne z oczekiwanym) [PASS]
+
+== [R03-T14] kontrola integralnosci: sha256sum -c clean.sha256 (root) (oczekiwane: TAK)
+$ sha256sum -c /var/lib/safedrop/clean.sha256
+/srv/safedrop/clean/faktura_2026_001.csv: OK
+/srv/safedrop/clean/raport_q4.txt: OK
+=> wynik: TAK (zgodne z oczekiwanym) [PASS]
+
+==============================
+PASS: 15  FAIL: 0
