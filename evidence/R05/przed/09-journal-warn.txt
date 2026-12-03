@@ -1,0 +1,18 @@
+# polecenie: bash -c journalctl -b -p warning --no-pager | tail -n 200
+# data: 2026-12-03T12:44:11+00:00
+# host: safedrop-srv
+
+Dec 03 12:34:36 safedrop-srv kernel: PCI: OF: of_root node is NULL, cannot create PCI host bridge node
+Dec 03 12:34:36 safedrop-srv systemd-networkd[255]: Failed to open nftables netlink socket. IPMasquerade= and NFTSet= settings will not be applied. Ignoring: Protocol not supported
+Dec 03 12:34:38 safedrop-srv lvm[629]: PV /dev/vda3 online, VG ubuntu-vg is complete.
+Dec 03 12:34:39 safedrop-srv (udev-worker)[745]: enp0s1: Could not set WakeOnLan to off, ignoring: Operation not supported
+Dec 03 12:34:39 safedrop-srv (cron)[941]: cron.service: Referenced but unset environment variable evaluates to an empty string: EXTRA_OPTS
+Dec 03 12:35:08 safedrop-srv kernel: kauditd_printk_skb: 175 callbacks suppressed
+Dec 03 12:35:20 safedrop-srv adduser[2844]: The user `syslog' is already a member of `adm'.
+Dec 03 12:35:22 safedrop-srv (udev-worker)[3555]: enp0s1: Could not set WakeOnLan to off, ignoring: Operation not supported
+Dec 03 12:35:24 safedrop-srv ModemManager[1104]: <wrn> [plugin-manager] task 2,enp0s1: error when checking support with plugin 'generic': (generic) Missing port probe for port (net/enp0s1)
+Dec 03 12:35:24 safedrop-srv ModemManager[1104]: <wrn> [plugin-manager] task 3,enp0s2: error when checking support with plugin 'generic': (generic) Missing port probe for port (net/enp0s2)
+Dec 03 12:35:46 safedrop-srv kernel: kauditd_printk_skb: 1 callbacks suppressed
+Dec 03 12:35:48 safedrop-srv (cron)[24593]: cron.service: Referenced but unset environment variable evaluates to an empty string: EXTRA_OPTS
+
+# kod wyjscia: 0

@@ -1,0 +1,7 @@
+# polecenie: cat /proc/cmdline
+# data: 2026-12-03T12:44:11+00:00
+# host: safedrop-srv
+
+BOOT_IMAGE=/vmlinuz-7.0.0-44-generic root=/dev/mapper/ubuntu--vg-ubuntu--lv ro console=tty0 crashkernel=2G-4G:320M,4G-32G:512M,32G-64G:1024M,64G-128G:2048M,128G-:4096M
+
+# kod wyjscia: 0

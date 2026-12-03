@@ -1,0 +1,10 @@
+# polecenie: findmnt --real
+# data: 2026-12-03T12:44:10+00:00
+# host: safedrop-srv
+
+TARGET        SOURCE                            FSTYPE OPTIONS
+/             /dev/mapper/ubuntu--vg-ubuntu--lv ext4   rw,relatime
+└─/boot       /dev/vda2                         ext4   rw,relatime
+  └─/boot/efi /dev/vda1                         vfat   rw,relatime,fmask=0022,dmask=0022,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro
+
+# kod wyjscia: 0

@@ -1,0 +1,10 @@
+# polecenie: ls -la /etc/sudoers.d
+# data: 2026-12-03T12:44:10+00:00
+# host: safedrop-srv
+
+total 12
+drwxr-xr-x   2 root root 4096 Aug 26 07:05 .
+drwxr-xr-x 108 root root 4096 Dec  3 12:35 ..
+-r--r-----   1 root root  863 Jan 14  2026 README
+
+# kod wyjscia: 0

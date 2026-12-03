@@ -1,0 +1,14 @@
+# polecenie: bash -c grep -rhv '^#' /etc/sudoers /etc/sudoers.d | grep -v '^$'
+# data: 2026-12-03T12:44:10+00:00
+# host: safedrop-srv
+
+Defaults	env_reset
+Defaults	mail_badpass
+Defaults	secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin"
+Defaults	use_pty
+root	ALL=(ALL:ALL) ALL
+%admin ALL=(ALL) ALL
+%sudo	ALL=(ALL:ALL) ALL
+@includedir /etc/sudoers.d
+
+# kod wyjscia: 0

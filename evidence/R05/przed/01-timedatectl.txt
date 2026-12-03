@@ -1,0 +1,13 @@
+# polecenie: timedatectl
+# data: 2026-12-03T12:44:10+00:00
+# host: safedrop-srv
+
+               Local time: Thu 2026-12-03 12:44:10 UTC
+           Universal time: Thu 2026-12-03 12:44:10 UTC
+                 RTC time: Thu 2026-12-03 12:44:11
+                Time zone: Etc/UTC (UTC, +0000)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+
+# kod wyjscia: 0

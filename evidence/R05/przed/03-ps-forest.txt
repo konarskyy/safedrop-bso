@@ -1,0 +1,122 @@
+# polecenie: ps -eo pid,ppid,user,group,comm,args --forest
+# data: 2026-12-03T12:44:10+00:00
+# host: safedrop-srv
+
+    PID    PPID USER     GROUP    COMMAND         COMMAND
+      2       0 root     root     kthreadd        [kthreadd]
+      3       2 root     root      \_ pool_workqu  \_ [pool_workqueue_release]
+      4       2 root     root      \_ kworker/R-r  \_ [kworker/R-rcu_gp]
+      5       2 root     root      \_ kworker/R-s  \_ [kworker/R-sync_wq]
+      6       2 root     root      \_ kworker/R-k  \_ [kworker/R-kvfree_rcu_reclaim]
+      7       2 root     root      \_ kworker/R-s  \_ [kworker/R-slub_flushwq]
+      8       2 root     root      \_ kworker/R-n  \_ [kworker/R-netns]
+     10       2 root     root      \_ kworker/0:0  \_ [kworker/0:0H-kblockd]
+     11       2 root     root      \_ kworker/0:1  \_ [kworker/0:1-events]
+     12       2 root     root      \_ kworker/u8:  \_ [kworker/u8:0-events_power_efficient]
+     13       2 root     root      \_ kworker/R-m  \_ [kworker/R-mm_percpu_wq]
+     14       2 root     root      \_ ksoftirqd/0  \_ [ksoftirqd/0]
+     15       2 root     root      \_ rcu_preempt  \_ [rcu_preempt]
+     16       2 root     root      \_ rcu_exp_par  \_ [rcu_exp_par_gp_kthread_worker/0]
+     17       2 root     root      \_ rcu_exp_gp_  \_ [rcu_exp_gp_kthread_worker]
+     18       2 root     root      \_ migration/0  \_ [migration/0]
+     19       2 root     root      \_ idle_inject  \_ [idle_inject/0]
+     20       2 root     root      \_ cpuhp/0      \_ [cpuhp/0]
+     21       2 root     root      \_ cpuhp/1      \_ [cpuhp/1]
+     22       2 root     root      \_ idle_inject  \_ [idle_inject/1]
+     23       2 root     root      \_ migration/1  \_ [migration/1]
+     24       2 root     root      \_ ksoftirqd/1  \_ [ksoftirqd/1]
+     26       2 root     root      \_ kworker/1:0  \_ [kworker/1:0H-kblockd]
+     27       2 root     root      \_ kdevtmpfs    \_ [kdevtmpfs]
+     28       2 root     root      \_ kworker/R-i  \_ [kworker/R-inet_frag_wq]
+     29       2 root     root      \_ rcu_tasks_k  \_ [rcu_tasks_kthread]
+     30       2 root     root      \_ rcu_tasks_r  \_ [rcu_tasks_rude_kthread]
+     31       2 root     root      \_ kauditd      \_ [kauditd]
+     32       2 root     root      \_ khungtaskd   \_ [khungtaskd]
+     33       2 root     root      \_ oom_reaper   \_ [oom_reaper]
+     35       2 root     root      \_ kworker/R-w  \_ [kworker/R-writeback]
+     36       2 root     root      \_ kcompactd0   \_ [kcompactd0]
+     37       2 root     root      \_ ksmd         \_ [ksmd]
+     38       2 root     root      \_ khugepaged   \_ [khugepaged]
+     39       2 root     root      \_ kworker/R-k  \_ [kworker/R-kblockd]
+     40       2 root     root      \_ kworker/R-b  \_ [kworker/R-blkcg_punt_bio]
+     41       2 root     root      \_ kworker/R-k  \_ [kworker/R-kintegrityd]
+     42       2 root     root      \_ kworker/1:1  \_ [kworker/1:1-events]
+     43       2 root     root      \_ pr/ttyAMA-1  \_ [pr/ttyAMA-1]
+     44       2 root     root      \_ kworker/R-t  \_ [kworker/R-tpm_dev_wq]
+     45       2 root     root      \_ kworker/R-a  \_ [kworker/R-ata_sff]
+     46       2 root     root      \_ kworker/R-m  \_ [kworker/R-md_bitmap]
+     47       2 root     root      \_ kworker/R-m  \_ [kworker/R-md_llbitmap_io]
+     48       2 root     root      \_ kworker/R-m  \_ [kworker/R-md_llbitmap_unplug]
+     49       2 root     root      \_ kworker/R-e  \_ [kworker/R-edac-poller]
+     50       2 root     root      \_ kworker/R-d  \_ [kworker/R-devfreq_wq]
+     51       2 root     root      \_ watchdogd    \_ [watchdogd]
+     52       2 root     root      \_ kworker/R-q  \_ [kworker/R-quota_events_unbound]
+     53       2 root     root      \_ kswapd0      \_ [kswapd0]
+     54       2 root     root      \_ kworker/u8:  \_ [kworker/u8:2-events_unbound]
+     55       2 root     root      \_ ecryptfs-kt  \_ [ecryptfs-kthread]
+     56       2 root     root      \_ kworker/R-k  \_ [kworker/R-kthrotld]
+     57       2 root     root      \_ irq/49-ACPI  \_ [irq/49-ACPI:Ged]
+     58       2 root     root      \_ kworker/R-a  \_ [kworker/R-acpi_thermal_pm]
+     59       2 root     root      \_ kworker/R-m  \_ [kworker/R-mld]
+     60       2 root     root      \_ kworker/R-i  \_ [kworker/R-ipv6_addrconf]
+     61       2 root     root      \_ kworker/R-k  \_ [kworker/R-kstrp]
+     63       2 root     root      \_ kworker/u9:  \_ [kworker/u9:0]
+     66       2 root     root      \_ kworker/R-c  \_ [kworker/R-charger_manager]
+     67       2 root     root      \_ hwrng        \_ [hwrng]
+    109       2 root     root      \_ kworker/u8:  \_ [kworker/u8:3-flush-252:0]
+    235       2 root     root      \_ kworker/1:4  \_ [kworker/1:4-cgroup_free]
+    322       2 root     root      \_ card0-crtc0  \_ [card0-crtc0]
+    380       2 root     root      \_ kworker/R-k  \_ [kworker/R-kdmflush/252:0]
+    410       2 root     root      \_ kworker/0:3  \_ [kworker/0:3-events]
+    412       2 root     root      \_ kworker/1:1  \_ [kworker/1:1H-kblockd]
+    413       2 root     root      \_ kworker/0:1  \_ [kworker/0:1H-kblockd]
+    417       2 root     root      \_ kworker/0:4  \_ [kworker/0:4-events]
+    419       2 root     root      \_ jbd2/dm-0-8  \_ [jbd2/dm-0-8]
+    420       2 root     root      \_ kworker/R-e  \_ [kworker/R-ext4-rsv-conversion]
+    533       2 root     root      \_ kworker/R-k  \_ [kworker/R-kmpathd]
+    534       2 root     root      \_ kworker/R-k  \_ [kworker/R-kmpath_handlerd]
+    576       2 root     root      \_ kworker/1:5  \_ [kworker/1:5-mm_percpu_wq]
+    697       2 root     root      \_ jbd2/vda2-8  \_ [jbd2/vda2-8]
+    698       2 root     root      \_ kworker/R-e  \_ [kworker/R-ext4-rsv-conversion]
+    815       2 root     root      \_ kworker/R-c  \_ [kworker/R-cfg80211]
+   3279       2 root     root      \_ psimon       \_ [psimon]
+   5409       2 root     root      \_ psimon       \_ [psimon]
+  24793       2 root     root      \_ kworker/u8:  \_ [kworker/u8:1-events_power_efficient]
+  25683       2 root     root      \_ kworker/1:0  \_ [kworker/1:0]
+      1       0 root     root     systemd         /usr/lib/systemd/systemd --system --deserialize=32
+    940       1 root     root     chronyd-starter /bin/sh /usr/lib/systemd/scripts/chronyd-starter.sh -n -F 1
+   1033     940 _chrony  _chrony   \_ chronyd      \_ /usr/sbin/chronyd -n -F 1
+   1045    1033 _chrony  _chrony       \_ chronyd      \_ /usr/sbin/chronyd -n -F 1
+    942       1 message+ message+ dbus-daemon     @dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+    949       1 root     root     networkd-dispat /usr/bin/python3 /usr/bin/networkd-dispatcher --run-startup-triggers
+    959       1 root     root     systemd-logind  /usr/lib/systemd/systemd-logind
+   1004       1 root     root     agetty          /usr/sbin/agetty --noreset --noclear --issue-file=/etc/issue:/etc/issue.d:/run/issue.d:/usr/lib/issue.d --keep-baud 115200,57600,38400,9600 - vt220
+   1023       1 root     sdadmin  login           login -- sdadmin
+   1342    1023 sdadmin  sdadmin   \_ bash         \_ -bash
+   1065       1 root     root     unattended-upgr /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal
+   1322       1 sdadmin  sdadmin  systemd         /usr/lib/systemd/systemd --user --deserialize=12
+   1324    1322 sdadmin  sdadmin   \_ (sd-pam)     \_ (sd-pam)
+   3046       1 syslog   syslog   rsyslogd        /usr/sbin/rsyslogd -n -iNONE
+   3192       1 root     root     systemd-journal /usr/lib/systemd/systemd-journald
+   3195       1 systemd+ systemd+ systemd-network /usr/lib/systemd/systemd-networkd
+   3278       1 root     root     systemd-udevd   /usr/lib/systemd/systemd-udevd
+  25948    3278 root     root      \_ (udev-worke  \_ (udev-worker)
+  25949    3278 root     root      \_ (udev-worke  \_ (udev-worker)
+   4437       1 systemd+ systemd+ systemd-resolve /usr/lib/systemd/systemd-resolved
+  24593       1 root     root     cron            /usr/sbin/cron -f -P
+  24606       1 polkitd  polkitd  polkitd         /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+  24607       1 root     root     udisksd         /usr/libexec/udisks2/udisksd
+  24609       1 root     root     multipathd      /usr/sbin/multipathd -d -s
+  24635       1 root     root     ModemManager    /usr/sbin/ModemManager
+  24694       1 root     root     sshd            sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+  25839   24694 root     root      \_ sshd-sessio  \_ sshd-session: sdadmin [priv]
+  25887   25839 sdadmin  sdadmin       \_ sshd-se      \_ sshd-session: sdadmin@pts/0
+  25888   25887 root     sdadmin           \_ sud          \_ sudo bash /home/sdadmin/safedrop/scripts/baseline/collect_baseline.sh przed
+  25891   25888 root     sdadmin              sud              \_ sudo bash /home/sdadmin/safedrop/scripts/baseline/collect_baseline.sh przed
+  25892   25891 root     root                 bas                  \_ bash /home/sdadmin/safedrop/scripts/baseline/collect_baseline.sh przed
+  25961   25892 root     root                 ps                       \_ ps -eo pid,ppid,user,group,comm,args --forest
+  25347       1 root     root     packagekitd     /usr/libexec/packagekitd
+  25907       1 root     root     systemd-hostnam /usr/lib/systemd/systemd-hostnamed
+  25916       1 root     root     systemd-timedat /usr/lib/systemd/systemd-timedated
+
+# kod wyjscia: 0

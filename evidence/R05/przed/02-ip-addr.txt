@@ -1,0 +1,9 @@
+# polecenie: ip -br a
+# data: 2026-12-03T12:44:10+00:00
+# host: safedrop-srv
+
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp0s1           UP             192.168.64.6/24 metric 100 fd65:f813:a547:bd1:9032:22ff:fea5:fe44/64 fe80::9032:22ff:fea5:fe44/64 
+enp0s2           UP             192.168.128.2/24 metric 100 fd7e:4d61:ddd3:e28:cc57:59ff:fe34:52c8/64 fe80::cc57:59ff:fe34:52c8/64 
+
+# kod wyjscia: 0

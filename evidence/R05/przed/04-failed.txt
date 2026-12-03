@@ -1,0 +1,9 @@
+# polecenie: systemctl --failed --no-pager
+# data: 2026-12-03T12:44:10+00:00
+# host: safedrop-srv
+
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+
+# kod wyjscia: 0

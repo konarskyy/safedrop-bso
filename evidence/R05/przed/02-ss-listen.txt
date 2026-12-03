@@ -1,0 +1,18 @@
+# polecenie: ss -tulpn
+# data: 2026-12-03T12:44:10+00:00
+# host: safedrop-srv
+
+Netid State  Recv-Q Send-Q                      Local Address:Port Peer Address:PortProcess                                                  
+udp   UNCONN 0      0                              127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=4437,fd=19))              
+udp   UNCONN 0      0                           127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=4437,fd=17))              
+udp   UNCONN 0      0                    192.168.128.2%enp0s2:68        0.0.0.0:*    users:(("systemd-network",pid=3195,fd=38))              
+udp   UNCONN 0      0                     192.168.64.6%enp0s1:68        0.0.0.0:*    users:(("systemd-network",pid=3195,fd=37))              
+udp   UNCONN 0      0                               127.0.0.1:323       0.0.0.0:*    users:(("chronyd",pid=1033,fd=4))                       
+udp   UNCONN 0      0                                   [::1]:323          [::]:*    users:(("chronyd",pid=1033,fd=5))                       
+udp   UNCONN 0      0      [fe80::cc57:59ff:fe34:52c8]%enp0s2:546          [::]:*    users:(("systemd-network",pid=3195,fd=32))              
+tcp   LISTEN 0      4096                           127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=4437,fd=20))              
+tcp   LISTEN 0      4096                              0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=24694,fd=3),("systemd",pid=1,fd=214))
+tcp   LISTEN 0      4096                        127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=4437,fd=18))              
+tcp   LISTEN 0      4096                                 [::]:22           [::]:*    users:(("sshd",pid=24694,fd=4),("systemd",pid=1,fd=215))
+
+# kod wyjscia: 0

@@ -1,0 +1,22 @@
+# polecenie: hostnamectl
+# data: 2026-12-03T12:44:09+00:00
+# host: safedrop-srv
+
+ Static hostname: safedrop-srv
+       Icon name: computer-vm
+         Chassis: vm 🖴
+      Machine ID: 7d5419758e9245d4bbdb61c6c3b60b8a
+         Boot ID: 16d4ce0f5b9c4644baf8754790271fc9
+    Product UUID: 7d541975-8e92-45d4-bbdb-61c6c3b60b8a
+  Virtualization: qemu
+Operating System: Ubuntu 26.04.1 LTS
+          Kernel: Linux 7.0.0-44-generic
+    Architecture: arm64
+ Hardware Vendor: QEMU
+  Hardware Model: QEMU Virtual Machine
+Hardware Version: virt-10.0
+Firmware Version: 0.0.0
+   Firmware Date: Fri 2015-02-06
+    Firmware Age: 11y 9month 3w 5d
+
+# kod wyjscia: 0

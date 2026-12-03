@@ -1,0 +1,13 @@
+# polecenie: lsblk -f
+# data: 2026-12-03T12:44:10+00:00
+# host: safedrop-srv
+
+NAME                      FSTYPE      FSVER    LABEL UUID                                   FSAVAIL FSUSE% MOUNTPOINTS
+vda                                                                                                        
+├─vda1                    vfat        FAT32          B823-434E                                   1G     1% /boot/efi
+├─vda2                    ext4        1.0            ec658c86-438e-4f2c-83bf-a09af929e6d6      1.7G     6% /boot
+└─vda3                    LVM2_member LVM2 001       kKoNO0-Y9ov-fbsJ-w3OY-qdDI-JJ1c-Yt2BtA                
+  └─ubuntu--vg-ubuntu--lv ext4        1.0            28503405-a225-4479-a66d-9ab2d6d27f7e       20G    24% /
+vdb                                                                                                        
+
+# kod wyjscia: 0

@@ -1,0 +1,7 @@
+# polecenie: snap list
+# data: 2026-12-03T12:44:11+00:00
+# host: safedrop-srv
+
+No snaps are installed yet. Try 'snap install hello-world'.
+
+# kod wyjscia: 0

@@ -1,0 +1,27 @@
+# polecenie: bash -c find / -xdev \( -perm -4000 -o -perm -2000 \) -type f 2>/dev/null | sort
+# data: 2026-12-03T12:44:10+00:00
+# host: safedrop-srv
+
+/usr/bin/chage
+/usr/bin/chfn
+/usr/bin/chsh
+/usr/bin/crontab
+/usr/bin/expiry
+/usr/bin/fusermount3
+/usr/bin/gpasswd
+/usr/bin/mount
+/usr/bin/newgrp
+/usr/bin/ntfs-3g
+/usr/bin/passwd
+/usr/bin/ssh-agent
+/usr/bin/su
+/usr/bin/sudo.ws
+/usr/bin/umount
+/usr/lib/cargo/bin/su
+/usr/lib/cargo/bin/sudo
+/usr/lib/dbus-1.0/dbus-daemon-launch-helper
+/usr/lib/openssh/ssh-keysign
+/usr/sbin/pam_extrausers_chkpwd
+/usr/sbin/unix_chkpwd
+
+# kod wyjscia: 0

@@ -1,0 +1,9 @@
+# polecenie: bash -c getent passwd | awk -F: '$7 !~ /(nologin|false)$/'
+# data: 2026-12-03T12:44:10+00:00
+# host: safedrop-srv
+
+root:x:0:0:root:/root:/bin/bash
+sync:x:4:65534:sync:/bin:/bin/sync
+sdadmin:x:1000:1000:Kacper:/home/sdadmin:/bin/bash
+
+# kod wyjscia: 0
