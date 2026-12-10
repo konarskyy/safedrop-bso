@@ -20,3 +20,7 @@ eicar*
 
 # macOS
 .DS_Store
+
+# Pliki-pulapki (tydzien 3) - zawartosc nigdy nie trafia do repozytorium
+hasla_partnerow*
+backup_credentials*

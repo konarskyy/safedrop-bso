@@ -1,0 +1,14 @@
+## SafeDrop (tydzien 3): pliki-pulapki, dziennik przyjec, zdejmowanie atrybutow.
+## auid>=1000 i auid!=unset: reguly lapia tylko dzialania zalogowanych ludzi.
+## Uslugi systemd (skaner, kopia zapasowa) maja auid "unset", wiec nie wywoluja alarmow.
+## Pliki z sciezek -F path= musza istniec w chwili ladowania regul.
+
+# pliki-pulapki (honeyfiles)
+-a always,exit -F arch=b64 -F path=/srv/safedrop/clean/_archiwum/hasla_partnerow.csv -F perm=rwa -F auid>=1000 -F auid!=unset -k honeyfile
+-a always,exit -F arch=b64 -F path=/etc/safedrop/backup_credentials.txt -F perm=rwa -F auid>=1000 -F auid!=unset -k honeyfile
+
+# reczny zapis do dziennika przyjec (aplikacja i skaner maja auid unset)
+-a always,exit -F arch=b64 -F path=/var/lib/safedrop/ledger.jsonl -F perm=wa -F auid>=1000 -F auid!=unset -k ledger
+
+# uruchomienie chattr (zdjecie atrybutu +a z dziennika)
+-w /usr/bin/chattr -p x -k ledger_attr

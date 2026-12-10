@@ -8,6 +8,7 @@ from flask import (Blueprint, current_app, flash, jsonify, redirect,
                    render_template, request, url_for)
 from werkzeug.utils import secure_filename
 
+from . import ledger
 from .auth import client_ip, current_user, log_event, role_required
 from .db import get_db
 
@@ -40,9 +41,9 @@ def index():
 
 
 def _save_stream(stream, directory, stored_name):
-    """Zapisuje strumień do nowego pliku (O_EXCL, 0640); zwraca (sha256, rozmiar)."""
+    """Zapisuje strumień do nowego pliku w staging/ (O_EXCL, O_NOFOLLOW, 0640); zwraca (sha256, rozmiar)."""
     path = os.path.join(directory, stored_name)
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o640)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o640)
     digest = hashlib.sha256()
     size = 0
     try:
@@ -63,6 +64,46 @@ def _save_stream(stream, directory, stored_name):
     return digest.hexdigest(), size, path
 
 
+def _publish(db, user, file_uuid, orig, stored, sha, size, staged):
+    """Rejestruje plik i dopiero potem wpuszcza go do incoming/.
+
+    Kolejność: wiersz w bazie -> wpis UPLOAD w dzienniku -> commit -> rename staging/ -> incoming/.
+    Commit musi poprzedzać rename, bo skaner startuje w chwili pojawienia się pliku w incoming/
+    i musi już widzieć jego wiersz w bazie. Błąd dziennika kończy upload (fail closed).
+    """
+    db.execute(
+        "INSERT INTO uploads (uuid, owner_id, orig_name, stored_name, sha256, size,"
+        " status, client_ip, received_at) VALUES (?,?,?,?,?,?,'received',?,?)",
+        (file_uuid, user["id"], orig[:255], stored, sha, size, client_ip(), now_iso()),
+    )
+    try:
+        ledger.append(current_app.config["LEDGER_PATH"], "UPLOAD", actor=user["login"],
+                      ip=client_ip(), uuid=file_uuid, name=orig[:255], sha256=sha, size=size)
+    except Exception:
+        db.rollback()
+        log_event("LEDGER_ERROR", user=user["login"], uuid=file_uuid)
+        current_app.logger.exception("Błąd zapisu do dziennika")
+        raise
+    db.commit()
+    target = os.path.join(current_app.config["INCOMING_DIR"], stored)
+    try:
+        os.rename(staged, target)  # ten sam system plików, operacja atomowa
+    except OSError:
+        _abort_upload(db, user, file_uuid, stored)
+        raise
+
+
+def _abort_upload(db, user, file_uuid, stored):
+    """Wycofuje zarejestrowany upload, którego pliku nie udało się wpuścić do incoming/."""
+    try:
+        db.execute("DELETE FROM uploads WHERE uuid = ?", (file_uuid,))
+        db.commit()
+        ledger.append(current_app.config["LEDGER_PATH"], "UPLOAD_ABORT",
+                      actor=user["login"], uuid=file_uuid, name=stored)
+    except Exception:  # noqa: BLE001 - wycofanie jest best-effort
+        current_app.logger.exception("Nie udało się wycofać uploadu %s", file_uuid)
+
+
 @bp.route("/upload", methods=["GET", "POST"])
 @role_required("partner")
 def upload():
@@ -77,22 +118,24 @@ def upload():
         file_uuid = uuid.uuid4().hex
         stored = "%s__%s" % (file_uuid, safe)
         try:
-            sha, size, path = _save_stream(f.stream, current_app.config["INCOMING_DIR"], stored)
+            sha, size, staged = _save_stream(f.stream, current_app.config["STAGING_DIR"], stored)
         except OSError:
             current_app.logger.exception("Błąd zapisu pliku")
             log_event("UPLOAD_REJECT", user=user["login"], reason="write_error")
             return render_template("upload.html", error="Nie udało się zapisać pliku."), 500
         if size == 0:
-            os.unlink(path)
+            os.unlink(staged)
             log_event("UPLOAD_REJECT", user=user["login"], reason="empty_file")
             return render_template("upload.html", error="Plik jest pusty."), 400
-        db = get_db()
-        db.execute(
-            "INSERT INTO uploads (uuid, owner_id, orig_name, stored_name, sha256, size,"
-            " status, client_ip, received_at) VALUES (?,?,?,?,?,?,'received',?,?)",
-            (file_uuid, user["id"], orig[:255], stored, sha, size, client_ip(), now_iso()),
-        )
-        db.commit()
+        try:
+            _publish(get_db(), user, file_uuid, orig, stored, sha, size, staged)
+        except Exception:  # noqa: BLE001 - po błędzie sprzątamy i zgłaszamy 500
+            try:
+                os.unlink(staged)
+            except OSError:
+                pass
+            log_event("UPLOAD_REJECT", user=user["login"], reason="register_error")
+            return render_template("upload.html", error="Nie udało się zarejestrować pliku."), 500
         log_event("UPLOAD_OK", user=user["login"], uuid=file_uuid, name=orig[:255],
                   size=size, sha256=sha)
         flash("Przyjęto plik, SHA-256: %s" % sha)

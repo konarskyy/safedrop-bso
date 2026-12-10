@@ -44,6 +44,9 @@ ustaw_katalog /srv/safedrop/incoming safedrop-scan safedrop-scan 2770 \
   "u:safedrop-web:rwx" \
   "d:u:safedrop-scan:rwx,d:u:safedrop-web:rwx,d:g::---,d:o::---"
 
+# staging (tydzien 3): aplikacja zapisuje tu caly plik, potem rename do incoming/ (wyzwala skaner)
+ustaw_katalog /srv/safedrop/staging safedrop-web safedrop-scan 2750 - -
+
 ustaw_katalog /srv/safedrop/clean safedrop-scan sd-reviewers 2750 \
   "g:sd-secadmin:r-x,u:safedrop-web:r-x" \
   "d:g:sd-reviewers:r-x,d:g:sd-secadmin:r-x,d:u:safedrop-web:r-x,d:u:safedrop-scan:rwx,d:o::---"

@@ -3,9 +3,6 @@ import logging
 import os
 import sys
 
-from flask import Flask, render_template
-from werkzeug.middleware.proxy_fix import ProxyFix
-
 
 def _configure_logging():
     handler = logging.StreamHandler(sys.stderr)
@@ -17,6 +14,11 @@ def _configure_logging():
 
 
 def create_app():
+    # Flask importujemy tutaj, aby moduły pomocnicze (scanner, ledger, verify) działały
+    # bez ładowania frameworka WWW.
+    from flask import Flask, render_template
+    from werkzeug.middleware.proxy_fix import ProxyFix
+
     secret = os.environ.get("SAFEDROP_SECRET_KEY", "")
     if not secret:
         raise RuntimeError(
@@ -38,6 +40,9 @@ def create_app():
         DATABASE=os.environ.get("SAFEDROP_DB", "/var/lib/safedrop/safedrop.db"),
         INCOMING_DIR=os.environ.get("SAFEDROP_INCOMING", "/srv/safedrop/incoming"),
         CLEAN_DIR=os.environ.get("SAFEDROP_CLEAN", "/srv/safedrop/clean"),
+        STAGING_DIR=os.environ.get("SAFEDROP_STAGING", "/srv/safedrop/staging"),
+        QUARANTINE_DIR=os.environ.get("SAFEDROP_QUARANTINE", "/srv/safedrop/quarantine"),
+        LEDGER_PATH=os.environ.get("SAFEDROP_LEDGER", "/var/lib/safedrop/ledger.jsonl"),
         MAX_CONTENT_LENGTH=max_mb * 1024 * 1024,
         SESSION_COOKIE_SECURE=True,
         SESSION_COOKIE_HTTPONLY=True,

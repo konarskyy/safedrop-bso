@@ -1,0 +1,124 @@
+#!/usr/bin/python3
+"""safedrop-honeywatch - alarmy o dostepie do plikow-pulapek (regula auditd z kluczem honeyfile).
+
+Uruchamiany jako root przez safedrop-honeywatch.timer (co minute). Czyta NOWE zdarzenia
+z auditd (ausearch --checkpoint), a dla kazdego wysyla do syslog wpis HONEYFILE_ALERT
+z poziomem crit i wypisuje go na stdout. Tylko biblioteka standardowa.
+"""
+import os
+import pwd
+import re
+import subprocess
+import sys
+import syslog
+from datetime import datetime, timezone
+
+CHECKPOINT = "/var/lib/safedrop-honeywatch/ausearch.ckpt"
+KEY = "honeyfile"
+UNSET_UIDS = ("4294967295", "-1", "unset")
+
+_HEADER = re.compile(r"msg=audit\((\d+(?:\.\d+)?):(\d+)\)")
+_FIELD = re.compile(r'(\w+)=("[^"]*"|\S+)')
+
+
+def decode_value(raw):
+    """Wartosc pola audit: w cudzyslowie = tekst; bez cudzyslowu i same cyfry hex = zapis szesnastkowy."""
+    if raw.startswith('"') and raw.endswith('"') and len(raw) >= 2:
+        return raw[1:-1]
+    if len(raw) >= 2 and len(raw) % 2 == 0 and re.fullmatch(r"[0-9A-Fa-f]+", raw):
+        try:
+            return bytes.fromhex(raw).decode("utf-8", "replace")
+        except ValueError:
+            return raw
+    return raw
+
+
+def parse_events(text):
+    """Grupuje surowe rekordy ausearch po numerze zdarzenia; zwraca liste slownikow wg czasu."""
+    events = {}
+    for line in text.splitlines():
+        m = re.match(r"type=(\w+)\s", line)
+        h = _HEADER.search(line)
+        if not m or not h:
+            continue
+        rtype, ts, serial = m.group(1), float(h.group(1)), h.group(2)
+        fields = {k: v for k, v in _FIELD.findall(line.split("):", 1)[-1])}
+        ev = events.setdefault(serial, {"serial": serial, "ts": ts, "paths": [], "fallback": []})
+        if rtype == "SYSCALL":
+            for k in ("auid", "uid", "success", "syscall"):
+                ev[k] = fields.get(k, "?")
+            ev["comm"] = decode_value(fields.get("comm", "?"))
+            ev["exe"] = decode_value(fields.get("exe", "?"))
+        elif rtype == "PATH" and "name" in fields:
+            name = decode_value(fields["name"])
+            if fields.get("nametype") == "NORMAL":
+                ev["paths"].append(name)
+            else:
+                ev["fallback"].append(name)
+    result = []
+    for ev in events.values():
+        if "auid" not in ev:  # brak rekordu SYSCALL - nie mamy kto/co
+            continue
+        ev["file"] = (ev["paths"] or ev["fallback"] or ["?"])[0]
+        result.append(ev)
+    return sorted(result, key=lambda e: e["ts"])
+
+
+def uid_label(value, resolver=None):
+    """'1000' -> '1000(sdadmin)'; 4294967295 -> 'unset'."""
+    if value in UNSET_UIDS:
+        return "unset"
+    if not value.isdigit():
+        return value
+    try:
+        name = (resolver or (lambda u: pwd.getpwuid(u).pw_name))(int(value))
+    except KeyError:
+        name = "?"
+    return "%s(%s)" % (value, name)
+
+
+def format_alert(ev, resolver=None):
+    when = datetime.fromtimestamp(ev["ts"], timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return ("HONEYFILE_ALERT plik=%s auid=%s uid=%s proces=%s exe=%s wynik=%s czas=%s" % (
+        ev["file"], uid_label(ev["auid"], resolver), uid_label(ev["uid"], resolver),
+        ev["comm"], ev["exe"], "success" if ev["success"] == "yes" else "denied", when))
+
+
+def run_ausearch(extra):
+    cmd = ["ausearch", "-k", KEY, "--raw", "--checkpoint", CHECKPOINT] + extra
+    return subprocess.run(cmd, capture_output=True, text=True, check=False)
+
+
+def fetch_events():
+    """Zwraca tekst surowych zdarzen albo None przy bledzie. Obsluguje uszkodzony checkpoint."""
+    extra = ["--start", "checkpoint"] if os.path.exists(CHECKPOINT) else []
+    proc = run_ausearch(extra)
+    if proc.returncode in (10, 11, 12):  # checkpoint nieaktualny (np. po rotacji logu audit)
+        try:
+            os.unlink(CHECKPOINT)
+        except FileNotFoundError:
+            pass
+        proc = run_ausearch(["--start", "recent"])
+    if proc.returncode == 1:  # brak nowych zdarzen
+        return ""
+    if proc.returncode != 0:
+        print("safedrop-honeywatch: ausearch kod %d: %s" % (proc.returncode, proc.stderr.strip()),
+              file=sys.stderr)
+        return None
+    return proc.stdout
+
+
+def main():
+    text = fetch_events()
+    if text is None:
+        return 1
+    syslog.openlog("safedrop-honeywatch", facility=syslog.LOG_AUTH)
+    for ev in parse_events(text):
+        msg = format_alert(ev)
+        syslog.syslog(syslog.LOG_CRIT, msg)
+        print(msg, flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

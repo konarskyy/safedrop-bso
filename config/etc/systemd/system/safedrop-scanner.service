@@ -1,0 +1,22 @@
+[Unit]
+Description=SafeDrop - skaner ClamAV i kwarantanna
+Documentation=file:///opt/safedrop/app/README.md
+After=clamav-daemon.service
+Wants=clamav-daemon.service
+
+[Service]
+Type=oneshot
+User=safedrop-scan
+Group=safedrop-scan
+WorkingDirectory=/opt/safedrop/app
+# Celowo Environment=, a nie EnvironmentFile=: safedrop.env zawiera SAFEDROP_SECRET_KEY,
+# ktorego skaner nie moze znac (zasada najmniejszych uprawnien).
+Environment=SAFEDROP_DB=/var/lib/safedrop/safedrop.db
+Environment=SAFEDROP_INCOMING=/srv/safedrop/incoming
+Environment=SAFEDROP_CLEAN=/srv/safedrop/clean
+Environment=SAFEDROP_QUARANTINE=/srv/safedrop/quarantine
+Environment=SAFEDROP_LEDGER=/var/lib/safedrop/ledger.jsonl
+ExecStart=/opt/safedrop/venv/bin/python -m safedrop.scanner
+SyslogIdentifier=safedrop-scan
+UMask=0007
+# Brak [Install]: usluge uruchamia safedrop-scanner.path. Utwardzenie dojdzie w tygodniu 4.

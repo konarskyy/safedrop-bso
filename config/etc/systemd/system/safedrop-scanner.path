@@ -1,0 +1,12 @@
+[Unit]
+Description=SafeDrop - nowe pliki w incoming/ uruchamiaja skaner
+Documentation=file:///opt/safedrop/app/README.md
+
+[Path]
+# Uruchamia usluge, dopoki w katalogu jest cokolwiek poza plikami ukrytymi (.nazwa).
+# Aplikacja wpuszcza tu wylacznie kompletne pliki (rename ze staging/).
+DirectoryNotEmpty=/srv/safedrop/incoming
+Unit=safedrop-scanner.service
+
+[Install]
+WantedBy=paths.target

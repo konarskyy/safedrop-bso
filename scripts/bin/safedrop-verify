@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Wrapper: safedrop-verify ledger [--path P]. Instalacja: /usr/local/bin/safedrop-verify (0755 root).
+cd /opt/safedrop/app && exec /opt/safedrop/venv/bin/python -m safedrop.verify "$@"

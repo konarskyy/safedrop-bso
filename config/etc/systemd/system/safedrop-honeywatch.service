@@ -1,0 +1,8 @@
+[Unit]
+Description=SafeDrop - sprawdzanie alarmow plikow-pulapek (auditd)
+Documentation=file:///opt/safedrop/app/README.md
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/safedrop-honeywatch
+StateDirectory=safedrop-honeywatch
