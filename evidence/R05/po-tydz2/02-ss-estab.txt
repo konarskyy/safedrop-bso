@@ -1,0 +1,8 @@
+# polecenie: ss -tanp state established
+# data: 2026-12-10T14:27:00+00:00
+# host: safedrop-srv
+
+Recv-Q Send-Q Local Address:Port Peer Address:Port Process                                                               
+0      0       192.168.64.6:22   192.168.64.1:59499 users:(("sshd-session",pid=1361,fd=9),("sshd-session",pid=1218,fd=9))
+
+# kod wyjscia: 0

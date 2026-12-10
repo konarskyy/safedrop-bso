@@ -1,0 +1,18 @@
+[Unit]
+Description=SafeDrop - aplikacja przyjmowania plikow (gunicorn)
+Documentation=file:///opt/safedrop/app/README.md
+After=network.target
+
+[Service]
+Type=simple
+User=safedrop-web
+Group=safedrop-web
+WorkingDirectory=/opt/safedrop/app
+EnvironmentFile=/etc/safedrop/safedrop.env
+ExecStart=/opt/safedrop/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 --access-logfile - 'safedrop:create_app()'
+Restart=on-failure
+RestartSec=3
+UMask=0007
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+# polecenie: journalctl --disk-usage
+# data: 2026-12-10T14:27:01+00:00
+# host: safedrop-srv
+
+Archived and active journals take up 16M in the file system.
+
+# kod wyjscia: 0

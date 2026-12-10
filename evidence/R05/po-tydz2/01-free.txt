@@ -1,0 +1,9 @@
+# polecenie: free -m
+# data: 2026-12-10T14:27:00+00:00
+# host: safedrop-srv
+
+               total        used        free      shared  buff/cache   available
+Mem:            3381         419        2820           5         280        2961
+Swap:           3892           0        3892
+
+# kod wyjscia: 0

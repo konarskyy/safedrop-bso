@@ -1,0 +1,7 @@
+# polecenie: uptime
+# data: 2026-12-10T14:27:00+00:00
+# host: safedrop-srv
+
+ 14:27:00 up 4 min,  2 users,  load average: 0.24, 0.12, 0.04
+
+# kod wyjscia: 0

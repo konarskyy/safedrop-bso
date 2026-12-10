@@ -1,0 +1,10 @@
+# polecenie: bash -c apt list --upgradable 2>/dev/null
+# data: 2026-12-10T14:27:01+00:00
+# host: safedrop-srv
+
+Listing...
+libdrm-amdgpu1/resolute-updates 2.4.134-3~ubuntu0.26.04.1 arm64 [upgradable from: 2.4.131-1]
+libdrm-common/resolute-updates 2.4.134-3~ubuntu0.26.04.1 all [upgradable from: 2.4.131-1]
+libdrm2/resolute-updates 2.4.134-3~ubuntu0.26.04.1 arm64 [upgradable from: 2.4.131-1]
+
+# kod wyjscia: 0

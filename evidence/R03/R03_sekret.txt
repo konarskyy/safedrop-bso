@@ -1,0 +1,28 @@
+
+### 2026-12-03T13:27:52+00:00 $ ls -l /etc/safedrop/safedrop.env
+ls: cannot open file '/etc/safedrop/safedrop.env': Permission denied
+
+### 2026-12-03T13:28:08+00:00 $ getfacl -p /etc/safedop
+getfacl: /etc/safedop: No such file or directory
+
+### 2026-12-03T13:28:14+00:00 $ getfacl -p /etc/safedrop
+# file: /etc/safedrop
+# owner: root
+# group: safedrop-web
+user::rwx
+group::r-x
+group:sd-secadmin:r-x
+mask::r-x
+other::---
+
+
+### 2026-12-03T13:28:57+00:00 $ sudo runuser -u secadmin1 -- cat /etc/safedrop/safedrop.env
+cat: /etc/safedrop/safedrop.env: Permission denied
+
+### 2026-12-03T13:29:37+00:00 $ sudo runuser -u safedrop-web -- test -r /etc/safedrop/safedrop.env
+
+### 2026-12-03T13:33:03+00:00 $ sudo ls -l /etc/safedrop/safedrop.env
+-rw-r----- 1 root safedrop-web 222 Dec  3 13:27 /etc/safedrop/safedrop.env
+
+### 2026-12-03T13:33:03+00:00 $ sudo runuser -u safedrop-web -- sh -c test -r /etc/safedrop/safedrop.env && echo "safedrop-web: odczyt OK" || echo "safedrop-web: BRAK odczytu"
+safedrop-web: odczyt OK

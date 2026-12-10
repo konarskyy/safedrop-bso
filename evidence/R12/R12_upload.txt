@@ -1,0 +1,22 @@
+
+### 2026-12-10T14:18:23+00:00 $ sudo ls -l /srv/safedrop/incoming
+total 4
+-rw-r-----+ 1 safedrop-web safedrop-scan 28 Dec 10 14:17 4626a45c5e414ca5ba95ed85c7a3e5ee__testowy.txt
+
+### 2026-12-10T14:18:58+00:00 $ sudo sqlite3 /var/lib/safedrop/safedrop.db SELECT uuid,orig_name,size,sha256,status,client_ip,received_at FROM uploads;
+4626a45c5e414ca5ba95ed85c7a3e5ee|testowy.txt|28|5375c920b1d69d81f72caf66daaa7153e41f942a4e75a408fc71736dbfdd0d96|received|192.168.128.4|2026-12-10T14:17:08Z
+
+### 2026-12-10T14:19:08+00:00 $ sh -c journalctl -u safedrop-web.service --since '15 min ago' --no-pager | grep -E 'LOGIN|UPLOAD'
+Dec 10 14:15:30 safedrop-srv gunicorn[1239]: safedrop INFO LOGIN_FAIL user=alfa ip=192.168.128.4 reason=bad_password
+Dec 10 14:15:36 safedrop-srv gunicorn[1239]: safedrop INFO LOGIN_OK user=alfa ip=192.168.128.4
+Dec 10 14:17:08 safedrop-srv gunicorn[1244]: safedrop INFO UPLOAD_OK user=alfa ip=192.168.128.4 uuid=4626a45c5e414ca5ba95ed85c7a3e5ee name=testowy.txt size=28 sha256=5375c920b1d69d81f72caf66daaa7153e41f942a4e75a408fc71736dbfdd0d96
+
+### 2026-12-10T14:19:08+00:00 $ sudo tail -n 5 /var/log/nginx/safedrop_access.log
+192.168.128.4 - - [10/Dec/2026:14:15:36 +0000] "GET /upload HTTP/2.0" 200 753 "-" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:154.0) Gecko/20100101 Firefox/154.0"
+192.168.128.4 - - [10/Dec/2026:14:15:36 +0000] "GET /favicon.ico HTTP/2.0" 404 646 "-" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:154.0) Gecko/20100101 Firefox/154.0"
+192.168.128.4 - - [10/Dec/2026:14:17:08 +0000] "POST /upload HTTP/2.0" 302 201 "-" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:154.0) Gecko/20100101 Firefox/154.0"
+192.168.128.4 - - [10/Dec/2026:14:17:08 +0000] "GET /upload HTTP/2.0" 200 839 "-" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:154.0) Gecko/20100101 Firefox/154.0"
+192.168.128.4 - - [10/Dec/2026:14:17:08 +0000] "GET /favicon.ico HTTP/2.0" 404 646 "-" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:154.0) Gecko/20100101 Firefox/154.0"
+
+### 2026-12-10T14:19:55+00:00 $ sudo sh -c sha256sum /srv/safedrop/incoming/*
+5375c920b1d69d81f72caf66daaa7153e41f942a4e75a408fc71736dbfdd0d96  /srv/safedrop/incoming/4626a45c5e414ca5ba95ed85c7a3e5ee__testowy.txt

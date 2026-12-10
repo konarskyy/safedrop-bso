@@ -1,0 +1,10 @@
+
+### 2026-12-03T13:31:21+00:00 $ sudo sqlite3 /var/lib/safedrop/safedrop.db SELECT id,login,role,active,created_at FROM users;
+1|alfa|partner|1|2026-12-03T13:30:44Z
+2|beta|partner|1|2026-12-03T13:31:01Z
+3|analityk|reviewer|1|2026-12-03T13:31:09Z
+
+### 2026-12-03T13:31:21+00:00 $ getent passwd alfa analityk
+
+### 2026-12-03T13:33:03+00:00 $ sh -c getent passwd alfa beta analityk || echo "brak w /etc/passwd - to konta aplikacji, nie systemowe"
+brak w /etc/passwd - to konta aplikacji, nie systemowe

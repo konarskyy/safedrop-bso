@@ -1,0 +1,6 @@
+# polecenie: nft list ruleset
+# data: 2026-12-10T14:27:01+00:00
+# host: safedrop-srv
+
+
+# kod wyjscia: 0

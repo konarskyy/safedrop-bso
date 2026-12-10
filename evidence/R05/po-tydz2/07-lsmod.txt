@@ -1,0 +1,41 @@
+# polecenie: lsmod
+# data: 2026-12-10T14:27:01+00:00
+# host: safedrop-srv
+
+Module                  Size  Used by
+tcp_diag               16384  0
+udp_diag               12288  0
+inet_diag              24576  2 tcp_diag,udp_diag
+qrtr                   49152  0
+nfnetlink              20480  1
+cfg80211             1478656  0
+binfmt_misc            28672  1
+nls_iso8859_1          12288  1
+joydev                 36864  0
+input_leds             12288  0
+sch_fq_codel           24576  1
+efi_pstore             12288  0
+dm_multipath           49152  0
+vmw_vsock_virtio_transport    20480  0
+vmw_vsock_virtio_transport_common    65536  1 vmw_vsock_virtio_transport
+vsock                  73728  2 vmw_vsock_virtio_transport_common,vmw_vsock_virtio_transport
+hid_generic            12288  0
+usbhid                 86016  0
+hid                   294912  2 usbhid,hid_generic
+ghash_ce               20480  0
+sm4                    12288  0
+virtio_gpu            110592  0
+virtio_dma_buf         12288  1 virtio_gpu
+dm_mirror              28672  0
+dm_region_hash         24576  1 dm_mirror
+dm_log                 20480  2 dm_region_hash,dm_mirror
+dmi_sysfs              24576  0
+qemu_fw_cfg            24576  0
+virtiofs               40960  0
+virtio_rng             12288  0
+autofs4                57344  2
+aes_neon_bs            24576  0
+aes_neon_blk           24576  1 aes_neon_bs
+aes_ce_blk             36864  0
+
+# kod wyjscia: 0

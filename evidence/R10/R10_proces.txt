@@ -1,0 +1,73 @@
+
+### 2026-12-10T14:30:47+00:00 $ ps -o pid,ppid,user,group,etime,args --pid 977 --ppid 977
+    PID    PPID USER     GROUP        ELAPSED COMMAND
+    977       1 safedro+ safedro+       08:20 /opt/safedrop/venv/bin/python3 /opt/safedrop/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 --access-logfile - safedrop:create_app()
+   1136     977 safedro+ safedro+       08:20 /opt/safedrop/venv/bin/python3 /opt/safedrop/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 --access-logfile - safedrop:create_app()
+   1177     977 safedro+ safedro+       08:20 /opt/safedrop/venv/bin/python3 /opt/safedrop/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 --access-logfile - safedrop:create_app()
+
+### 2026-12-10T14:30:47+00:00 $ sh -c tr '\0' ' ' < /proc/977/cmdline; echo
+/opt/safedrop/venv/bin/python3 /opt/safedrop/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 --access-logfile - safedrop:create_app() 
+
+### 2026-12-10T14:30:47+00:00 $ grep -E ^(Name|PPid|Uid|Gid|Groups|CapInh|CapPrm|CapEff|NoNewPrivs|Seccomp) /proc/977/status
+Name:	gunicorn
+PPid:	1
+Uid:	999	999	999	999
+Gid:	981	981	981	981
+Groups:	981 
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+NoNewPrivs:	0
+Seccomp:	0
+Seccomp_filters:	0
+
+### 2026-12-10T14:30:47+00:00 $ sudo ls -l /proc/977/cwd /proc/977/exe
+lrwxrwxrwx 1 safedrop-web safedrop-web 0 Dec 10 14:30 /proc/977/cwd -> /opt/safedrop/app
+lrwxrwxrwx 1 safedrop-web safedrop-web 0 Dec 10 14:22 /proc/977/exe -> /usr/bin/python3.14
+
+### 2026-12-10T14:30:47+00:00 $ sudo ls -l /proc/977/fd
+total 0
+lr-x------  1 safedrop-web safedrop-web 64 Dec 10 14:22 0 -> /dev/null
+lrwx------+ 1 safedrop-web safedrop-web 64 Dec 10 14:22 1 -> socket:[17139]
+lrwx------+ 1 safedrop-web safedrop-web 64 Dec 10 14:22 2 -> socket:[17139]
+lrwx------+ 1 safedrop-web safedrop-web 64 Dec 10 14:22 3 -> socket:[18516]
+lrwx------  1 safedrop-web safedrop-web 64 Dec 10 14:22 4 -> /tmp/wgunicorn-so1_xfi9 (deleted)
+lrwx------  1 safedrop-web safedrop-web 64 Dec 10 14:27 5 -> /tmp/wgunicorn-rd_6512q (deleted)
+
+### 2026-12-10T14:30:47+00:00 $ sudo ss -ltnp sport = :8000
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                                                                                 
+LISTEN 0      2048       127.0.0.1:8000      0.0.0.0:*    users:(("gunicorn",pid=1177,fd=3),("gunicorn",pid=1136,fd=3),("gunicorn",pid=977,fd=3))
+
+### 2026-12-10T14:30:47+00:00 $ sudo lsof -nP -p 977
+COMMAND  PID         USER  FD   TYPE             DEVICE SIZE/OFF    NODE NAME
+gunicorn 977 safedrop-web cwd    DIR              252,0     4096  523768 /opt/safedrop/app
+gunicorn 977 safedrop-web rtd    DIR              252,0     4096       2 /
+gunicorn 977 safedrop-web txt    REG              252,0  7503184 1051537 /usr/bin/python3.14
+gunicorn 977 safedrop-web mem    REG              252,0   138952 1050186 /usr/lib/python3.14/lib-dynload/_asyncio.cpython-314-aarch64-linux-gnu.so
+gunicorn 977 safedrop-web mem    REG              252,0    69872 1050203 /usr/lib/python3.14/lib-dynload/_interpreters.cpython-314-aarch64-linux-gnu.so
+gunicorn 977 safedrop-web mem    REG              252,0  6302840 1047570 /usr/lib/aarch64-linux-gnu/libcrypto.so.3
+gunicorn 977 safedrop-web mem    REG              252,0  1196152 1047571 /usr/lib/aarch64-linux-gnu/libssl.so.3
+gunicorn 977 safedrop-web mem    REG              252,0   236344 1051991 /usr/lib/python3.14/lib-dynload/_ssl.cpython-314-aarch64-linux-gnu.so
+gunicorn 977 safedrop-web mem    REG              252,0    68912 1050209 /usr/lib/python3.14/lib-dynload/_queue.cpython-314-aarch64-linux-gnu.so
+gunicorn 977 safedrop-web mem    REG              252,0   657512 1050074 /usr/lib/aarch64-linux-gnu/libzstd.so.1.5.7
+gunicorn 977 safedrop-web mem    REG              252,0    70968 1050224 /usr/lib/python3.14/lib-dynload/_zstd.cpython-314-aarch64-linux-gnu.so
+gunicorn 977 safedrop-web mem    REG              252,0   264392 1046625 /usr/lib/aarch64-linux-gnu/liblzma.so.5.8.3
+gunicorn 977 safedrop-web mem    REG              252,0    69632 1050205 /usr/lib/python3.14/lib-dynload/_lzma.cpython-314-aarch64-linux-gnu.so
+gunicorn 977 safedrop-web mem    REG              252,0  3064432 1047133 /usr/lib/locale/locale-archive
+gunicorn 977 safedrop-web mem    REG              252,0    70776 1048022 /usr/lib/aarch64-linux-gnu/libbz2.so.1.0.4
+gunicorn 977 safedrop-web mem    REG              252,0    68968 1050187 /usr/lib/python3.14/lib-dynload/_bz2.cpython-314-aarch64-linux-gnu.so
+gunicorn 977 safedrop-web mem    REG              252,0  1788240 1048000 /usr/lib/aarch64-linux-gnu/libc.so.6
+gunicorn 977 safedrop-web mem    REG              252,0   198920 1047107 /usr/lib/aarch64-linux-gnu/libexpat.so.1.11.2
+gunicorn 977 safedrop-web mem    REG              252,0   133544 1048018 /usr/lib/aarch64-linux-gnu/libz.so.1.3.1
+gunicorn 977 safedrop-web mem    REG              252,0   723144 1048003 /usr/lib/aarch64-linux-gnu/libm.so.6
+gunicorn 977 safedrop-web mem    REG              252,0    27028 1047996 /usr/lib/aarch64-linux-gnu/gconv/gconv-modules.cache
+gunicorn 977 safedrop-web mem    REG              252,0   201872 1047997 /usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1
+gunicorn 977 safedrop-web   0r   CHR                1,3      0t0       6 /dev/null
+gunicorn 977 safedrop-web   1u  unix 0xffff0000c0718900      0t0   17139 type=STREAM (CONNECTED)
+gunicorn 977 safedrop-web   2u  unix 0xffff0000c0718900      0t0   17139 type=STREAM (CONNECTED)
+gunicorn 977 safedrop-web   3u  IPv4              18516      0t0     TCP 127.0.0.1:8000 (LISTEN)
+gunicorn 977 safedrop-web   4u   REG               0,45        0      19 /tmp/wgunicorn-so1_xfi9 (deleted)
+gunicorn 977 safedrop-web   5u   REG               0,45        0      22 /tmp/wgunicorn-rd_6512q (deleted)
+
+### 2026-12-10T14:30:47+00:00 $ cat /proc/977/cgroup
+0::/system.slice/safedrop-web.service

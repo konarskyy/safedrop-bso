@@ -1,0 +1,39 @@
+# polecenie: ls -la /var/log
+# data: 2026-12-10T14:27:01+00:00
+# host: safedrop-srv
+
+total 2240
+drwxrwxr-x  13 root      syslog            4096 Dec 10 14:22 .
+drwxr-xr-x  14 root      root              4096 Dec  3 13:13 ..
+lrwxrwxrwx   1 root      root                39 Aug 26 07:05 README -> ../../usr/share/doc/systemd/README.logs
+-rw-r--r--   1 root      root             47594 Dec  3 12:35 alternatives.log
+-rw-r-----   1 root      adm                  0 Dec  2 21:28 apport.log
+drwxr-xr-x   2 root      root              4096 Dec  3 13:13 apt
+drwxr-x---   2 root      adm               4096 Dec  3 12:50 audit
+-rw-r-----   1 syslog    adm              86089 Dec 10 14:26 auth.log
+-rw-r--r--   1 root      root             87181 Aug 26 06:58 bootstrap.log
+-rw-rw----   1 root      utmp                 0 Aug 26 06:58 btmp
+drwxr-x---   2 _chrony   _chrony           4096 Dec  2 21:28 chrony
+-rw-r-----   1 root      adm               5013 Dec  2 21:28 cloud-init-output.log
+-rw-r-----   1 syslog    adm              95944 Dec  2 21:28 cloud-init.log
+drwxr-xr-x   2 root      root              4096 Aug 24 14:06 dist-upgrade
+-rw-r-----   1 root      adm              54076 Dec 10 14:22 dmesg
+-rw-r-----   1 root      adm              53283 Dec 10 14:10 dmesg.0
+-rw-r-----   1 root      adm              14331 Dec  3 12:35 dmesg.1.gz
+-rw-r-----   1 root      adm              14116 Dec  3 12:34 dmesg.2.gz
+-rw-r-----   1 root      adm              14486 Dec  2 21:28 dmesg.3.gz
+-rw-r--r--   1 root      root            835452 Dec  3 13:13 dpkg.log
+drwxrwx---   4 root      adm               4096 Dec  2 21:27 installer
+drwxr-sr-x+  3 root      systemd-journal   4096 Dec  2 21:28 journal
+-rw-r-----   1 syslog    adm             235884 Dec 10 14:27 kern.log
+drwxr-xr-x   2 landscape landscape         4096 Aug 26 07:37 landscape
+-rw-rw-r--   1 root      utmp            296296 Dec 10 14:22 lastlog
+drwxr-xr-x   2 root      adm               4096 Dec  3 13:44 nginx
+drwx------   2 root      root              4096 Aug 26 07:05 private
+-rw-r-----   1 syslog    adm             647131 Dec 10 14:27 syslog
+drwxr-xr-x   2 root      root              4096 Dec 10 14:10 sysstat
+-rw-r--r--   1 root      root                 0 Dec  3 12:35 ubuntu-advantage-apt-hook.log
+drwxr-x---   2 root      adm               4096 Dec  2 21:28 unattended-upgrades
+-rw-rw-r--   1 root      utmp              6800 Dec 10 14:22 wtmp
+
+# kod wyjscia: 0

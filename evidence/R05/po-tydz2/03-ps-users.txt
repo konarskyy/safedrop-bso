@@ -1,0 +1,17 @@
+# polecenie: bash -c ps -eo user | sort | uniq -c
+# data: 2026-12-10T14:27:00+00:00
+# host: safedrop-srv
+
+      2 _chrony
+      1 messagebus
+      1 polkitd
+    109 root
+      3 safedrop-web
+      5 sdadmin
+      1 syslog
+      1 systemd-network
+      1 systemd-resolve
+      1 USER
+      2 www-data
+
+# kod wyjscia: 0

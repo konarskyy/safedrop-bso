@@ -304,6 +304,7 @@ Potem otwórz w przeglądarce klienta `https://192.168.128.2`, zaakceptuj ostrze
 **[SRV]** Zobacz ślad tego uploadu w trzech miejscach:
 ```bash
 dowod R12_upload.txt sudo ls -l /srv/safedrop/incoming
+dowod R12_upload.txt sudo sh -c 'sha256sum /srv/safedrop/incoming/*'   # musi = hash z komunikatu w przeglądarce
 dowod R12_upload.txt sudo sqlite3 /var/lib/safedrop/safedrop.db 'SELECT uuid,orig_name,size,sha256,status,client_ip,received_at FROM uploads;'
 dowod R12_upload.txt sh -c "journalctl -u safedrop-web.service --since '15 min ago' --no-pager | grep -E 'LOGIN|UPLOAD'"
 dowod R12_upload.txt sudo tail -n 5 /var/log/nginx/safedrop_access.log

@@ -1,0 +1,29 @@
+# polecenie: systemctl list-timers --all --no-pager
+# data: 2026-12-10T14:27:00+00:00
+# host: safedrop-srv
+
+NEXT                            LEFT LAST                        PASSED UNIT                           ACTIVATES
+Thu 2026-12-10 14:27:25 UTC      24s -                                - update-notifier-download.timer update-notifier-download.service
+Thu 2026-12-10 14:30:00 UTC 2min 59s -                                - sysstat-collect.timer          sysstat-collect.service
+Thu 2026-12-10 14:30:02 UTC  3min 2s Thu 2026-12-03 12:42:24 UTC      - logrotate.timer                logrotate.service
+Thu 2026-12-10 14:37:23 UTC    10min -                                - etckeeper.timer                etckeeper.service
+Thu 2026-12-10 14:37:23 UTC    10min -                                - systemd-tmpfiles-clean.timer   systemd-tmpfiles-clean.service
+Thu 2026-12-10 14:44:16 UTC    17min Wed 2026-12-02 21:28:29 UTC      - fstrim.timer                   fstrim.service
+Thu 2026-12-10 14:56:11 UTC    29min Thu 2026-12-03 13:12:04 UTC      - fwupd-refresh.timer            fwupd-refresh.service
+Thu 2026-12-10 15:14:26 UTC    47min Thu 2026-12-03 12:43:04 UTC      - apt-daily-upgrade.timer        apt-daily-upgrade.service
+Thu 2026-12-10 15:32:03 UTC  1h 5min Thu 2026-12-03 12:50:28 UTC      - apt-daily.timer                apt-daily.service
+Thu 2026-12-10 19:51:58 UTC 5h 24min Wed 2026-12-02 21:28:29 UTC      - motd-news.timer                motd-news.service
+Thu 2026-12-10 20:14:51 UTC 5h 47min Wed 2026-12-02 21:28:29 UTC      - man-db.timer                   man-db.service
+Fri 2026-12-11 00:00:00 UTC       9h Thu 2026-12-10 14:10:04 UTC      - dpkg-db-backup.timer           dpkg-db-backup.service
+Fri 2026-12-11 00:00:00 UTC       9h -                                - sysstat-rotate.timer           sysstat-rotate.service
+Fri 2026-12-11 00:07:00 UTC       9h -                                - sysstat-summary.timer          sysstat-summary.service
+Sun 2026-12-13 03:10:08 UTC   2 days Thu 2026-12-10 14:10:34 UTC      - xfs_scrub_all.timer            xfs_scrub_all.service
+Sun 2026-12-13 03:10:25 UTC   2 days Thu 2026-12-10 14:10:49 UTC      - e2scrub_all.timer              e2scrub_all.service
+Wed 2026-12-16 08:20:52 UTC   5 days Wed 2026-12-02 21:28:29 UTC      - update-notifier-motd.timer     update-notifier-motd.service
+-                                  - -                                - apport-autoreport.timer        apport-autoreport.service
+-                                  - -                                - snapd.snap-repair.timer        snapd.snap-repair.service
+-                                  - -                                - ua-timer.timer                 ua-timer.service
+
+20 timers listed.
+
+# kod wyjscia: 0

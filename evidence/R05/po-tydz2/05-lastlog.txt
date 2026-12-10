@@ -1,0 +1,5 @@
+# polecenie: lastlog
+# data: 2026-12-10T14:27:00+00:00
+# host: safedrop-srv
+
+niedostepne: lastlog

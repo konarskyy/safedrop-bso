@@ -1,0 +1,34 @@
+# HTTP -> tylko przekierowanie na HTTPS
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    http2 on;
+    server_name _;
+
+    ssl_certificate     /etc/ssl/certs/safedrop.crt;
+    ssl_certificate_key /etc/ssl/private/safedrop.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    server_tokens off;                      # nie ujawniaj wersji nginx
+    client_max_body_size 20m;               # zgodnie z SAFEDROP_MAX_MB
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy no-referrer always;
+
+    access_log /var/log/nginx/safedrop_access.log;
+    error_log  /var/log/nginx/safedrop_error.log;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

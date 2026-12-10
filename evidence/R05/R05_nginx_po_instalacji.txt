@@ -1,0 +1,9 @@
+
+### 2026-12-03T13:14:54+00:00 $ sudo ss -tlnp
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                                                                            
+LISTEN 0      4096      127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=4437,fd=20))                                        
+LISTEN 0      4096         0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=24694,fd=3),("systemd",pid=1,fd=209))                          
+LISTEN 0      4096   127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=4437,fd=18))                                        
+LISTEN 0      511          0.0.0.0:80        0.0.0.0:*    users:(("nginx",pid=36576,fd=5),("nginx",pid=36575,fd=5),("nginx",pid=36573,fd=5))
+LISTEN 0      4096            [::]:22           [::]:*    users:(("sshd",pid=24694,fd=4),("systemd",pid=1,fd=210))                          
+LISTEN 0      511             [::]:80           [::]:*    users:(("nginx",pid=36576,fd=6),("nginx",pid=36575,fd=6),("nginx",pid=36573,fd=6))

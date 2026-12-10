@@ -1,0 +1,11 @@
+# polecenie: bash -c journalctl -b -p warning --no-pager | tail -n 200
+# data: 2026-12-10T14:27:01+00:00
+# host: safedrop-srv
+
+Dec 10 14:22:23 safedrop-srv kernel: PCI: OF: of_root node is NULL, cannot create PCI host bridge node
+Dec 10 14:22:23 safedrop-srv systemd-networkd[254]: Failed to open nftables netlink socket. IPMasquerade= and NFTSet= settings will not be applied. Ignoring: Protocol not supported
+Dec 10 14:22:25 safedrop-srv lvm[631]: PV /dev/vda3 online, VG ubuntu-vg is complete.
+Dec 10 14:22:26 safedrop-srv (udev-worker)[787]: enp0s1: Could not set WakeOnLan to off, ignoring: Operation not supported
+Dec 10 14:22:27 safedrop-srv (cron)[1041]: cron.service: Referenced but unset environment variable evaluates to an empty string: EXTRA_OPTS
+
+# kod wyjscia: 0

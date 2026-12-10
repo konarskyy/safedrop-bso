@@ -1,0 +1,19 @@
+
+### 2026-12-10T14:26:44+00:00 $ systemctl is-active ModemManager multipathd udisks2 serial-getty@ttyAMA0
+active
+active
+active
+active
+
+### 2026-12-10T14:26:48+00:00 $ systemctl is-enabled ModemManager udisks2 multipathd multipathd.socket serial-getty@ttyAMA0
+masked
+masked
+masked
+masked
+masked
+
+### 2026-12-10T14:26:48+00:00 $ systemctl is-active ModemManager udisks2 multipathd serial-getty@ttyAMA0
+inactive
+inactive
+inactive
+inactive

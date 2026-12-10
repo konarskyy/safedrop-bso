@@ -1,0 +1,37 @@
+
+### 2026-12-03T13:31:22+00:00 $ ls -l /var/lib/safedrop
+ls: cannot open directory '/var/lib/safedrop': Permission denied
+
+### 2026-12-03T13:31:22+00:00 $ getfacl -p /var/lib/safedrop/safedrop.db
+getfacl: /var/lib/safedrop/safedrop.db: Permission denied
+
+### 2026-12-03T13:33:03+00:00 $ sudo ls -l /var/lib/safedrop
+total 24
+-rw-r-----+ 1 safedrop-web safedrop-web   207 Dec  3 12:55 clean.sha256
+-rw-r-----+ 1 safedrop-web safedrop-web 20480 Dec  3 13:31 safedrop.db
+
+### 2026-12-03T13:33:03+00:00 $ sudo getfacl -p /var/lib/safedrop/safedrop.db
+# file: /var/lib/safedrop/safedrop.db
+# owner: safedrop-web
+# group: safedrop-web
+user::rw-
+user:safedrop-scan:rw-	#effective:r--
+user:safedrop-web:rw-	#effective:r--
+group::r-x	#effective:r--
+mask::r--
+other::---
+
+
+### 2026-12-03T13:38:04+00:00 $ sudo chmod g+w /var/lib/safedrop/safedrop.db
+
+### 2026-12-03T13:38:04+00:00 $ sudo getfacl -p /var/lib/safedrop/safedrop.db
+# file: /var/lib/safedrop/safedrop.db
+# owner: safedrop-web
+# group: safedrop-web
+user::rw-
+user:safedrop-scan:rw-
+user:safedrop-web:rw-
+group::r-x	#effective:r--
+mask::rw-
+other::---
+

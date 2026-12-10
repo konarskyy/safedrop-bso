@@ -1,0 +1,15 @@
+# polecenie: bash -c grep -rhv '^#' /etc/sudoers /etc/sudoers.d | grep -v '^$'
+# data: 2026-12-10T14:27:00+00:00
+# host: safedrop-srv
+
+Defaults	env_reset
+Defaults	mail_badpass
+Defaults	secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin"
+Defaults	use_pty
+root	ALL=(ALL:ALL) ALL
+%admin ALL=(ALL) ALL
+%sudo	ALL=(ALL:ALL) ALL
+@includedir /etc/sudoers.d
+%sd-secadmin ALL=(root) /usr/bin/systemctl status safedrop-web.service, /usr/bin/systemctl restart safedrop-web.service, /usr/bin/systemctl status safedrop-scanner.service, /usr/bin/systemctl restart safedrop-scanner.service, /usr/bin/journalctl -u safedrop-web.service, /usr/bin/journalctl -u safedrop-scanner.service, /usr/sbin/ausearch -k safedrop
+
+# kod wyjscia: 0

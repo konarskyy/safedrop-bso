@@ -1,0 +1,20 @@
+# polecenie: df -hT
+# data: 2026-12-10T14:27:00+00:00
+# host: safedrop-srv
+
+Filesystem                        Type      Size  Used Avail Use% Mounted on
+tmpfs                             tmpfs     677M  1.3M  675M   1% /run
+/dev/mapper/ubuntu--vg-ubuntu--lv ext4       29G  7.0G   20G  26% /
+tmpfs                             tmpfs     1.7G     0  1.7G   0% /dev/shm
+efivarfs                          efivarfs  256K   16K  241K   6% /sys/firmware/efi/efivars
+none                              tmpfs     1.0M     0  1.0M   0% /run/credentials/systemd-journald.service
+none                              tmpfs     1.0M     0  1.0M   0% /run/credentials/systemd-resolved.service
+tmpfs                             tmpfs     1.7G     0  1.7G   0% /tmp
+/dev/vda2                         ext4      2.0G  120M  1.7G   7% /boot
+/dev/vda1                         vfat      1.1G  6.6M  1.1G   1% /boot/efi
+/dev/vdb                          ext4      9.8G  2.1M  9.3G   1% /backup
+none                              tmpfs     1.0M     0  1.0M   0% /run/credentials/systemd-networkd.service
+none                              tmpfs     1.0M     0  1.0M   0% /run/credentials/getty@tty1.service
+tmpfs                             tmpfs     339M  8.0K  339M   1% /run/user/1000
+
+# kod wyjscia: 0

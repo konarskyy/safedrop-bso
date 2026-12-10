@@ -1,0 +1,23 @@
+# polecenie: ss -tulpn
+# data: 2026-12-10T14:27:00+00:00
+# host: safedrop-srv
+
+Netid State  Recv-Q Send-Q                      Local Address:Port Peer Address:PortProcess                                                                                 
+udp   UNCONN 0      0                              127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=571,fd=18))                                              
+udp   UNCONN 0      0                           127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=571,fd=16))                                              
+udp   UNCONN 0      0                    192.168.128.2%enp0s2:68        0.0.0.0:*    users:(("systemd-network",pid=792,fd=32))                                              
+udp   UNCONN 0      0                     192.168.64.6%enp0s1:68        0.0.0.0:*    users:(("systemd-network",pid=792,fd=37))                                              
+udp   UNCONN 0      0                               127.0.0.1:323       0.0.0.0:*    users:(("chronyd",pid=1067,fd=4))                                                      
+udp   UNCONN 0      0                                   [::1]:323          [::]:*    users:(("chronyd",pid=1067,fd=5))                                                      
+udp   UNCONN 0      0      [fe80::cc57:59ff:fe34:52c8]%enp0s2:546          [::]:*    users:(("systemd-network",pid=792,fd=39))                                              
+tcp   LISTEN 0      4096                           127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=571,fd=19))                                              
+tcp   LISTEN 0      511                               0.0.0.0:443       0.0.0.0:*    users:(("nginx",pid=1103,fd=9),("nginx",pid=1101,fd=9),("nginx",pid=1095,fd=9))        
+tcp   LISTEN 0      511                               0.0.0.0:80        0.0.0.0:*    users:(("nginx",pid=1103,fd=7),("nginx",pid=1101,fd=7),("nginx",pid=1095,fd=7))        
+tcp   LISTEN 0      4096                              0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=1215,fd=3),("systemd",pid=1,fd=158))                                
+tcp   LISTEN 0      2048                            127.0.0.1:8000      0.0.0.0:*    users:(("gunicorn",pid=1177,fd=3),("gunicorn",pid=1136,fd=3),("gunicorn",pid=977,fd=3))
+tcp   LISTEN 0      4096                        127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=571,fd=17))                                              
+tcp   LISTEN 0      511                                  [::]:443          [::]:*    users:(("nginx",pid=1103,fd=10),("nginx",pid=1101,fd=10),("nginx",pid=1095,fd=10))     
+tcp   LISTEN 0      511                                  [::]:80           [::]:*    users:(("nginx",pid=1103,fd=8),("nginx",pid=1101,fd=8),("nginx",pid=1095,fd=8))        
+tcp   LISTEN 0      4096                                 [::]:22           [::]:*    users:(("sshd",pid=1215,fd=4),("systemd",pid=1,fd=159))                                
+
+# kod wyjscia: 0

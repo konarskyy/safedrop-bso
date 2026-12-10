@@ -1,0 +1,50 @@
+# polecenie: systemd-analyze security --no-pager
+# data: 2026-12-10T14:27:00+00:00
+# host: safedrop-srv
+
+UNIT                                  EXPOSURE PREDICATE HAPPY
+auditd.service                             9.4 UNSAFE    😨
+chrony.service                             3.7 OK        🙂
+cron.service                               9.6 UNSAFE    😨
+dbus.service                               9.2 UNSAFE    😨
+dm-event.service                           9.5 UNSAFE    😨
+dmesg.service                              9.6 UNSAFE    😨
+emergency.service                          9.5 UNSAFE    😨
+getty@tty1.service                         9.6 UNSAFE    😨
+iscsid.service                             9.5 UNSAFE    😨
+lvm2-lvmpolld.service                      9.5 UNSAFE    😨
+networkd-dispatcher.service                9.6 UNSAFE    😨
+nginx.service                              9.6 UNSAFE    😨
+open-vm-tools.service                      9.5 UNSAFE    😨
+plymouth-halt.service                      9.5 UNSAFE    😨
+plymouth-kexec.service                     9.5 UNSAFE    😨
+plymouth-poweroff.service                  9.5 UNSAFE    😨
+plymouth-reboot.service                    9.5 UNSAFE    😨
+plymouth-start.service                     9.5 UNSAFE    😨
+polkit.service                             1.2 OK        🙂
+rc-local.service                           9.6 UNSAFE    😨
+rescue.service                             9.5 UNSAFE    😨
+rsyslog.service                            6.3 MEDIUM    😐
+safedrop-web.service                       9.2 UNSAFE    😨
+snapd.service                              9.9 UNSAFE    😨
+ssh.service                                9.6 UNSAFE    😨
+sshd@sshd-keygen.service                   9.6 UNSAFE    😨
+systemd-ask-password-console.service       9.4 UNSAFE    😨
+systemd-ask-password-plymouth.service      9.5 UNSAFE    😨
+systemd-ask-password-wall.service          9.4 UNSAFE    😨
+systemd-bsod.service                       9.5 UNSAFE    😨
+systemd-hostnamed.service                  1.7 OK        🙂
+systemd-journald.service                   4.9 OK        🙂
+systemd-logind.service                     2.8 OK        🙂
+systemd-networkd.service                   2.9 OK        🙂
+systemd-resolved.service                   2.2 OK        🙂
+systemd-rfkill.service                     9.4 UNSAFE    😨
+systemd-timedated.service                  2.2 OK        🙂
+systemd-udevd.service                      7.0 MEDIUM    😐
+ubuntu-advantage.service                   9.6 UNSAFE    😨
+unattended-upgrades.service                9.6 UNSAFE    😨
+user@1000.service                          9.4 UNSAFE    😨
+uuidd.service                              5.8 MEDIUM    😐
+vgauth.service                             9.5 UNSAFE    😨
+
+# kod wyjscia: 0

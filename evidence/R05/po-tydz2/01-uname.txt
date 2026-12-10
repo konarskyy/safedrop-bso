@@ -1,0 +1,7 @@
+# polecenie: uname -a
+# data: 2026-12-10T14:26:59+00:00
+# host: safedrop-srv
+
+Linux safedrop-srv 7.0.0-44-generic #44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:50:28 UTC 2026 aarch64 GNU/Linux
+
+# kod wyjscia: 0

@@ -1,0 +1,109 @@
+
+### 2026-12-03T13:14:01+00:00 $ systemctl status ssh.socket --no-pager
+● ssh.socket - OpenBSD Secure Shell server socket
+     Loaded: loaded (/usr/lib/systemd/system/ssh.socket; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-12-03 12:34:39 UTC; 39min ago
+ Invocation: d5047bd96ade43af94d405032d5e7e26
+   Triggers: ● ssh.service
+     Listen: 0.0.0.0:22 (Stream)
+             [::]:22 (Stream)
+      Tasks: 0 (limit: 2264)
+     Memory: 12K (peak: 256K)
+        CPU: 232us
+     CGroup: /system.slice/ssh.socket
+
+Dec 03 12:34:39 safedrop-srv systemd[1]: Listening on ssh.socket - OpenBSD Secure Shell server socket.
+
+### 2026-12-03T13:39:49+00:00 $ systemctl status safedrop-web.service --no-pager
+● safedrop-web.service - SafeDrop - aplikacja przyjmowania plikow (gunicorn)
+     Loaded: loaded (/etc/systemd/system/safedrop-web.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-12-03 13:39:49 UTC; 8ms ago
+ Invocation: 6cbe7ecd6a9b4c3a83c64e5a748e53d5
+       Docs: file:///opt/safedrop/app/README.md
+   Main PID: 44371 (gunicorn)
+      Tasks: 1 (limit: 2264)
+     Memory: 2.6M (peak: 2.6M)
+        CPU: 3ms
+     CGroup: /system.slice/safedrop-web.service
+             └─44371 /opt/safedrop/venv/bin/python3 /opt/safedrop/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 --access-logfile - "safedrop:create_app()"
+
+Dec 03 13:39:49 safedrop-srv systemd[1]: Started safedrop-web.service - SafeDrop - aplikacja przyjmowania plikow (gunicorn).
+
+### 2026-12-03T13:39:49+00:00 $ curl -s http://127.0.0.1:8000/health
+
+### 2026-12-10T14:21:08+00:00 $ systemctl is-enabled safedrop-web.service nginx.service ssh.socket
+enabled
+enabled
+enabled
+
+### 2026-12-10T14:21:08+00:00 $ systemctl is-active safedrop-web.service nginx.service ssh.socket ssh.service
+active
+active
+active
+active
+
+### 2026-12-10T14:21:08+00:00 $ systemctl show safedrop-web.service -p User -p MainPID -p ExecStart -p Restart -p UnitFileState
+UnitFileState=enabled
+Restart=on-failure
+MainPID=993
+ExecStart={ path=/opt/safedrop/venv/bin/gunicorn ; argv[]=/opt/safedrop/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 --access-logfile - safedrop:create_app() ; ignore_errors=no ; start_time=[Thu 2026-12-10 14:10:04 UTC] ; stop_time=[n/a] ; pid=993 ; code=(null) ; status=0/0 }
+User=safedrop-web
+
+### 2026-12-10T14:21:08+00:00 $ systemctl list-sockets ssh.socket --no-pager
+LISTEN     UNIT       ACTIVATES
+0.0.0.0:22 ssh.socket ssh.service
+[::]:22    ssh.socket ssh.service
+
+2 sockets listed.
+Pass --all to see loaded but inactive sockets, too.
+
+### 2026-12-10T14:21:08+00:00 $ sudo systemctl stop safedrop-web.service
+
+### 2026-12-10T14:21:09+00:00 $ curl -sk -o /dev/null -w HTTP %{http_code}\n https://127.0.0.1/health
+HTTP 502
+
+### 2026-12-10T14:21:09+00:00 $ sudo systemctl start safedrop-web.service
+
+### 2026-12-10T14:21:11+00:00 $ curl -sk https://127.0.0.1/health
+{"db":true,"status":"ok"}
+
+### 2026-12-10T14:21:11+00:00 $ systemctl show -p MainPID safedrop-web.service
+MainPID=1781
+
+### 2026-12-10T14:21:11+00:00 $ sudo systemctl restart safedrop-web.service
+
+### 2026-12-10T14:21:13+00:00 $ systemctl show -p MainPID safedrop-web.service
+MainPID=1811
+
+### 2026-12-10T14:21:13+00:00 $ sh -c journalctl -u safedrop-web.service --since '5 min ago' --no-pager | grep -E 'Stopp|Start|Listening'
+Dec 10 14:21:08 safedrop-srv systemd[1]: Stopping safedrop-web.service - SafeDrop - aplikacja przyjmowania plikow (gunicorn)...
+Dec 10 14:21:09 safedrop-srv systemd[1]: Stopped safedrop-web.service - SafeDrop - aplikacja przyjmowania plikow (gunicorn).
+Dec 10 14:21:09 safedrop-srv systemd[1]: Started safedrop-web.service - SafeDrop - aplikacja przyjmowania plikow (gunicorn).
+Dec 10 14:21:09 safedrop-srv gunicorn[1781]: [2026-12-10 14:21:09 +0000] [1781] [INFO] Starting gunicorn 27.0.1
+Dec 10 14:21:09 safedrop-srv gunicorn[1781]: [2026-12-10 14:21:09 +0000] [1781] [INFO] Listening at: http://127.0.0.1:8000 (1781)
+Dec 10 14:21:11 safedrop-srv systemd[1]: Stopping safedrop-web.service - SafeDrop - aplikacja przyjmowania plikow (gunicorn)...
+Dec 10 14:21:11 safedrop-srv systemd[1]: Stopped safedrop-web.service - SafeDrop - aplikacja przyjmowania plikow (gunicorn).
+Dec 10 14:21:11 safedrop-srv systemd[1]: Started safedrop-web.service - SafeDrop - aplikacja przyjmowania plikow (gunicorn).
+Dec 10 14:21:11 safedrop-srv gunicorn[1811]: [2026-12-10 14:21:11 +0000] [1811] [INFO] Starting gunicorn 27.0.1
+Dec 10 14:21:11 safedrop-srv gunicorn[1811]: [2026-12-10 14:21:11 +0000] [1811] [INFO] Listening at: http://127.0.0.1:8000 (1811)
+
+### 2026-12-10T14:21:21+00:00 $ uptime
+ 14:21:21 up 11 min,  2 users,  load average: 0.14, 0.12, 0.05
+
+### 2026-12-10T14:21:21+00:00 $ systemctl is-active safedrop-web.service nginx.service
+active
+active
+
+### 2026-12-10T14:23:27+00:00 $ uptime
+ 14:23:27 up 1 min,  2 users,  load average: 0.20, 0.06, 0.02
+
+### 2026-12-10T14:23:50+00:00 $ systemctl is-active safedrop-web.service nginx.service
+active
+active
+
+### 2026-12-10T14:25:32+00:00 $ journalctl --list-boots --no-pager
+IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY
+ -3 aa9c70ac2a224d1c83ff7b460b85a37e Wed 2026-12-02 21:28:25 UTC Wed 2026-12-02 21:45:23 UTC
+ -2 16d4ce0f5b9c4644baf8754790271fc9 Thu 2026-12-03 12:34:36 UTC Thu 2026-12-03 13:47:21 UTC
+ -1 d7a494b1729b45b3b5a4d973aaafdd6b Thu 2026-12-10 14:10:00 UTC Thu 2026-12-10 14:22:16 UTC
+  0 87d0e457060c4503bc35b532e79ac37a Thu 2026-12-10 14:22:23 UTC Thu 2026-12-10 14:25:09 UTC

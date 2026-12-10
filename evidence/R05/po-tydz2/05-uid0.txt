@@ -1,0 +1,7 @@
+# polecenie: awk -F: $3==0 /etc/passwd
+# data: 2026-12-10T14:27:00+00:00
+# host: safedrop-srv
+
+root:x:0:0:root:/root:/bin/bash
+
+# kod wyjscia: 0
